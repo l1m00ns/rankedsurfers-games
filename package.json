@@ -9,7 +9,7 @@
     "check": "node --check deploy-config.js && node --check scripts/build-config.mjs"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "license": "UNLICENSED"
 }
