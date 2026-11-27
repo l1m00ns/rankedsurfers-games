@@ -19,7 +19,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 </style>
 <!-- the menu's sound pass (menu/page-sound.js): its limiter must wrap the AudioContext Unity makes, and Unity makes it in THIS page -->
 <script src="/deploy-config.js" data-rs></script>
-<script src="/game/releases/9b3f7c1e5a2d8046e6c2/page-sound.js?v=wav2" data-rs></script>
+<script src="/game/releases/c4e8a1f7b2d9046e3a6c/page-sound.js?v=wav2" data-rs></script>
 </head>
 <body>
 <canvas id="game" tabindex="0"></canvas>
@@ -28,17 +28,17 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
      the page-integrity stamp sees only the game, never the menu's names and chat. The honeypot block and the signal
      reporter below are copied byte for byte from the pinned live arena.html by make.mjs. -->
 <script type="module" data-rs>
-import {installHoneypots,toClientSignal} from '/game/releases/9b3f7c1e5a2d8046e6c2/live/u2-observe-3a4132f13f5030192108.mjs';
-      import {installGhostSignals} from '/game/releases/9b3f7c1e5a2d8046e6c2/live/ghost-observer-d277136ec728650f9a50.mjs';
+import {installHoneypots,toClientSignal} from '/game/releases/c4e8a1f7b2d9046e3a6c/live/u2-observe-3a4132f13f5030192108.mjs';
+      import {installGhostSignals} from '/game/releases/c4e8a1f7b2d9046e3a6c/live/ghost-observer-d277136ec728650f9a50.mjs';
       const ghost18=installGhostSignals({win:window,release:'d59192e0259f8fc3',baitName:'__RankedDebug_SetGodMode_d59192e0259f8fc3',send:body=>fetch((window.RS_URL||(p=>p))('/api/client-signals'),{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(4000)})});
       const u2=installHoneypots({win:window,release:'undertow-v2-d82aef5dfc50b9b91d1ebdc4a49830bd',capeId:'secret-undertow-e1eebb124460c547f9d379fc',send:body=>fetch((window.RS_URL||(p=>p))('/api/client-signals'),{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(toClientSignal(body)),signal:AbortSignal.timeout(4000)})});
       addEventListener('pagehide',e=>{if(!e.persisted){u2.dispose();ghost18.dispose();}});
-import {detectNovaRuntime} from '/game/releases/9b3f7c1e5a2d8046e6c2/live/nova-runtime-46685feb5e16471eebff.mjs';
+import {detectNovaRuntime} from '/game/releases/c4e8a1f7b2d9046e3a6c/live/nova-runtime-46685feb5e16471eebff.mjs';
 import { recordedItem } from './issued-looks.js';
-import {createSignalReporter} from '/game/releases/9b3f7c1e5a2d8046e6c2/live/signal-reporter-3f31e08759ef2cdefbb1.mjs';
-import {createPageIntegrity,createStartupProfile} from "/game/releases/9b3f7c1e5a2d8046e6c2/live/integrity-35f932c3fdc5416424fd.mjs";
-import {RenderBudget} from '/game/releases/9b3f7c1e5a2d8046e6c2/render-budget.js';   // R49: the release's own copy (High adapts too, floor 65 %; slow frames count); R54: settles early, only for slow drawing
-const RELEASE = '9b3f7c1e5a2d8046e6c2', BUILD = '/game/releases/9b3f7c1e5a2d8046e6c2/storm-37ca5580b6005e46';
+import {createSignalReporter} from '/game/releases/c4e8a1f7b2d9046e3a6c/live/signal-reporter-3f31e08759ef2cdefbb1.mjs';
+import {createPageIntegrity,createStartupProfile} from "/game/releases/c4e8a1f7b2d9046e3a6c/live/integrity-35f932c3fdc5416424fd.mjs";
+import {RenderBudget} from '/game/releases/c4e8a1f7b2d9046e3a6c/render-budget.js';   // R49: the release's own copy (High adapts too, floor 65 %; slow frames count); R54: settles early, only for slow drawing
+const RELEASE = 'c4e8a1f7b2d9046e3a6c', BUILD = '/game/releases/c4e8a1f7b2d9046e3a6c/storm-37ca5580b6005e46';
 let instance = null;
 const toParent = (event) => { try { parent.postMessage({ source: 'ranked-game', event }, location.origin); } catch {} };
 const pageIntegrity = createPageIntegrity({ release: RELEASE, getInstance: () => instance });

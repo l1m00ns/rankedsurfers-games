@@ -9,7 +9,7 @@ import { saveReplay, listReplays } from './replays.js';
 // The game-file hash (wh): hashes the wasm bytes the loader hands to Unity and passes the hash to the game, which seals
 // it into every ranked frame. Same module and call as the live game page (seal/page/game-wh.patch.txt).
 const startupProfile = { attach() { } };   // release: storm.html hashes the game file and hands it over on 'go'
-const GAME_PAGE = '/game/releases/9b3f7c1e5a2d8046e6c2/storm.html';
+const GAME_PAGE = '/game/releases/c4e8a1f7b2d9046e3a6c/storm.html';
 // release: the page-integrity stamp runs in storm.html (the game alone in its document, as arena.html)
 // Capturing the mouse (the lobby's look-around). A browser refuses to capture it again for about a second after the
 // player let it go with Esc. The game asked anyway, the refusal went unanswered, and Unity put up an error box

@@ -32,7 +32,9 @@
   auto.interval = Math.max(600, Math.min(15000, Number(auto.interval) || 1000));
   auto.wins = Math.max(0, Number(auto.wins) || 0);
   auto.limit = Math.max(0, Number(auto.limit) || 0);
-  let autoTimer = 0, autoBusy = false, autoBadge = null;
+  const AUTO_LEASE = 'rs-autobot-lease', AUTO_SAFETY = 500;
+  const AUTO_TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let autoTimer = 0, autoBusy = false, autoBadge = null, autoFails = 0, autoStandby = false;
 
   // ---------------------------------------------------------------- effects
   function fxHost() {
@@ -78,7 +80,8 @@
 
   // ---------------------------------------------------------------- backend
   async function call(action, extra = {}) {
-    const r = await fetch((window.RS_URL || (p => p))('/api/cheats'), { method: 'POST', credentials: 'include', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Ranked-Release': 'site-storm-20261117' }, body: JSON.stringify({ action, ...extra }) });
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined;
+    const r = await fetch((window.RS_URL || (p => p))('/api/cheats'), { method: 'POST', credentials: 'include', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Ranked-Release': 'site-storm-20261117' }, body: JSON.stringify({ action, ...extra }), signal });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || j.message || `HTTP ${r.status}`);
     return j;
@@ -143,7 +146,7 @@
     if (id && typeof id === 'object') {
       if (id.auto) return startAutoPreset(id.auto);
       if (id.autoLimit !== undefined) {
-        auto.limit = Math.max(0, Math.min(999, Number(id.autoLimit) || 0));
+        auto.limit = Math.max(0, Math.min(AUTO_SAFETY, Number(id.autoLimit) || 0));
         auto.on = true; auto.wins = 0; autoSave(); autoSchedule(50); autoUI();
         return auto.limit ? `Auto-Bot : objectif ${auto.limit} victoires.` : 'Auto-Bot : objectif illimité.';
       }
@@ -156,7 +159,7 @@
     }
     if (id === 'auto-toggle') return setAuto(!auto.on);
     if (id === 'auto-stop') return setAuto(false);
-    if (id === 'auto-status') return `Auto-Bot ${auto.on ? 'ON' : 'OFF'} · ${auto.wins} victoires · ${auto.rating} Elo · ${auto.mode} · ${auto.last || 'aucun coup joué'}.`;
+    if (id === 'auto-status') return `Auto-Bot ${auto.on ? (autoStandby ? 'STANDBY' : 'ON') : 'OFF'} · ${auto.wins}/${AUTO_SAFETY} victoires · ${auto.rating} Elo · ${auto.mode} · ${auto.last || 'aucun coup joué'}.`;
     if (id === 'toggle-pack') {
       if (!window.__sfx) throw new Error('Pack Wav indisponible.');
       window.__sfx.enabled = !window.__sfx.enabled;
@@ -196,12 +199,13 @@
       document.body.appendChild(autoBadge);
     }
     autoBadge.hidden = !auto.on;
-    autoBadge.innerHTML = `<b>⚡ AUTO-BOT</b><span>${auto.on ? 'ON' : 'OFF'} · ${auto.wins} win${auto.wins === 1 ? '' : 's'}</span>`;
+    const autoState = auto.on ? (autoStandby ? 'STANDBY' : 'ON') : 'OFF';
+    autoBadge.innerHTML = `<b>⚡ AUTO-BOT</b><span>${autoState} · ${auto.wins} win${auto.wins === 1 ? '' : 's'}</span>`;
     if (!box) return;
     const toggle = box.querySelector('[data-auto-toggle]');
     if (toggle) { toggle.classList.toggle('on', auto.on); const state = toggle.querySelector('[data-auto-state]'); if (state) state.textContent = auto.on ? 'ON' : 'OFF'; }
     const info = box.querySelector('[data-auto-info]');
-    if (info) info.textContent = auto.on ? `${auto.wins} victoires · ${auto.rating} Elo · ${auto.mode}${auto.name ? ' · ' + auto.name : ''}${auto.last ? ' · ' + auto.last : ''}` : (auto.last || 'Prêt à jouer à ta place');
+    if (info) info.textContent = auto.on ? (autoStandby ? `Standby · un autre onglet joue · ${auto.wins} victoires` : `${auto.wins} victoires · ${auto.rating} Elo · ${auto.mode}${auto.name ? ' · ' + auto.name : ''}${auto.last ? ' · ' + auto.last : ''}`) : (auto.last || 'Prêt à jouer à ta place');
     const slider = box.querySelector('[data-speed]');
     const label = box.querySelector('[data-speed-val]');
     if (slider && label) {
@@ -210,36 +214,79 @@
       label.textContent = speedLabel(v);
     }
   }
+  function leaseRead() { try { const l = JSON.parse(localStorage.getItem(AUTO_LEASE) || 'null'); return l && l.id && Number.isFinite(l.ts) ? l : null; } catch (e) { return null; } }
+  function leaseOwn() { try { localStorage.setItem(AUTO_LEASE, JSON.stringify({ id: AUTO_TAB, ts: Date.now() })); } catch (e) { } }
+  function leaseRelease() { try { const l = leaseRead(); if (l && l.id === AUTO_TAB) localStorage.removeItem(AUTO_LEASE); } catch (e) { } }
+  function leaseOther() {
+    const l = leaseRead();
+    if (!l || l.id === AUTO_TAB || Date.now() - l.ts > 20000) return false;
+    autoStandby = true;
+    return true;
+  }
+  function autoHalt(reason) {
+    clearTimeout(autoTimer); autoTimer = 0;
+    auto.on = false; autoStandby = false; auto.last = reason;
+    autoSave(); leaseRelease(); autoUI();
+  }
   function autoSchedule(ms) {
     clearTimeout(autoTimer); autoTimer = 0;
-    if (!auto.on) return;
+    if (!auto.on) { autoStandby = false; return; }
     autoTimer = setTimeout(autoTick, Math.max(50, Number(ms) || auto.interval));
   }
   async function autoTick() {
     autoTimer = 0;
-    if (!auto.on) return;
-    if (auto.limit > 0 && auto.wins >= auto.limit) { auto.on = false; auto.last = `Objectif ${auto.limit} victoires atteint`; autoSave(); autoUI(); return; }
+    if (!auto.on) { autoStandby = false; return; }
+    if (auto.limit > 0 && auto.wins >= auto.limit) { autoHalt(`Objectif ${auto.limit} victoires atteint`); return; }
+    if (auto.wins >= AUTO_SAFETY) { autoHalt(`Plafond sécurité ${AUTO_SAFETY} victoires — relance pour repartir`); return; }
     if (!window.__menu?.ME?.id) { auto.last = 'Connexion requise'; autoUI(); autoSchedule(5000); return; }
+    if (navigator.onLine === false) { auto.last = 'Hors ligne — reprise automatique'; autoUI(); autoSchedule(5000); return; }
+    if (leaseOther()) { auto.last = 'Un autre onglet fait déjà tourner l’auto-bot'; autoUI(); autoSchedule(3000); return; }
+    autoStandby = false;
     if (autoBusy) { autoSchedule(700); return; }
+    leaseOwn();
     autoBusy = true;
+    let next = auto.interval;
     try {
       const info = await call('match-info');
       if (!info.match) {
         await call('queue-bot', { mode: auto.mode === 'blitz' ? 'blitz' : auto.mode === 'coins' ? 'coins' : 'normal', botRating: auto.rating, botSpeed: auto.botSpeed, botTarget: auto.target, botName: auto.name || undefined, winsRequired: 1, instant: true });
         auto.last = 'Match créé';
+        autoFails = 0;
       } else {
         await call('win');
         auto.wins++;
+        autoFails = 0;
         auto.last = `Victoire #${auto.wins}`;
         autoSave();
       }
-    } catch (e) { auto.last = e.message || 'Erreur'; }
-    finally { autoBusy = false; autoUI(); autoSchedule(auto.interval); }
+    } catch (e) {
+      const msg = e.message || 'Erreur';
+      if (/401|sign in|unauthor|session/i.test(msg)) { autoHalt('Session expirée — reconnecte-toi'); return; }
+      if (/429|rate limit|too many/i.test(msg)) {
+        autoFails++;
+        next = Math.min(30000, 2000 * 2 ** Math.min(autoFails, 4));
+        auto.last = `Limite serveur — pause ${Math.round(next / 1000)} s`;
+      } else if (/no active match/i.test(msg)) {
+        next = 500; auto.last = 'Match déjà terminé';
+      } else {
+        autoFails++;
+        if (autoFails >= 6) { autoHalt(`Arrêt après ${autoFails} erreurs : ${msg}`); return; }
+        next = Math.min(30000, 1500 * 2 ** Math.min(autoFails, 4));
+        auto.last = `${msg} — retry ${Math.round(next / 1000)} s`;
+      }
+    } finally {
+      autoBusy = false; autoUI();
+      if (auto.on) autoSchedule(next);
+    }
   }
   function setAuto(on) {
+    autoFails = 0; autoStandby = false;
     auto.on = !!on;
-    if (auto.on) { if (auto.limit > 0 && auto.wins >= auto.limit) auto.wins = 0; autoSave(); autoSchedule(50); }
-    else { clearTimeout(autoTimer); autoTimer = 0; autoSave(); }
+    if (auto.on) {
+      if (auto.wins >= AUTO_SAFETY) auto.wins = 0;
+      if (auto.limit > 0 && auto.wins >= auto.limit) auto.wins = 0;
+      autoSave(); autoSchedule(50);
+    } else { clearTimeout(autoTimer); autoTimer = 0; autoSave(); leaseRelease(); }
     autoUI();
     return auto.on ? `Auto-Bot ON · ${auto.rating} Elo · ${auto.mode}` : `Auto-Bot OFF · ${auto.wins} victoires`;
   }
@@ -256,7 +303,9 @@
       else if (preset) auto.target = 5000;
       if (p.interval !== undefined) auto.interval = Math.max(600, Math.min(15000, Number(p.interval) || 1000));
     }
+    autoFails = 0; autoStandby = false;
     auto.on = true;
+    if (auto.wins >= AUTO_SAFETY) auto.wins = 0;
     if (auto.limit > 0 && auto.wins >= auto.limit) auto.wins = 0;
     autoSave(); autoSchedule(50); autoUI();
     return `Auto-Bot ON · ${auto.rating} Elo · ${auto.mode}${auto.name ? ' · ' + auto.name : ''}`;
@@ -271,7 +320,7 @@
     }
     return `Vitesse du jeu : ${speedLabel(value)}.`;
   }
-  function applySavedSpeed(tries = 48) {
+  function applySavedSpeed(tries = 120) {
     let value = 1; try { value = Number(localStorage.getItem('rs-game-speed')) || 1; } catch (e) { }
     if (Math.abs(value - 1) < .001) return;
     if (window.__game?.instance) { try { window.__game.speed(value); } catch (e) { } return; }
@@ -546,8 +595,18 @@
   @media(prefers-reduced-motion:reduce){.cheat-panel,.cheat-backdrop,.chat-lab{transition:none}}
   `;
   document.head.appendChild(style);
+  addEventListener('online', () => { if (auto.on) autoSchedule(100); });
+  addEventListener('storage', e => {
+    if (e.key !== AUTO_KEY) return;
+    try {
+      const s = JSON.parse(e.newValue || '{}');
+      if (s.on === false) { auto.on = false; clearTimeout(autoTimer); autoTimer = 0; autoStandby = false; auto.last = 'Arrêté depuis un autre onglet'; leaseRelease(); autoUI(); }
+      else if (s.on !== undefined) { auto.wins = Math.max(auto.wins, Number(s.wins) || 0); autoUI(); }
+    } catch (e) { }
+  });
+  addEventListener('beforeunload', () => leaseRelease(), { once: true });
   restore(); updateChrome(); autoUI();
   applySavedSpeed();
   if (auto.on) setTimeout(() => { if (auto.on) autoSchedule(100); }, 1800);
-  window.__reverseCheats = { open, close, toggle, call, reset: resetAll, get active() { return [...active]; }, features: FEATURES, count: FEATURES.length, get auto() { return { ...auto }; }, setAuto, speed: setSpeed, startAuto: startAutoPreset };
+  window.__reverseCheats = { open, close, toggle, call, reset: resetAll, get active() { return [...active]; }, features: FEATURES, count: FEATURES.length, get auto() { return { ...auto }; }, setAuto, speed: setSpeed, startAuto: startAutoPreset, safety: AUTO_SAFETY };
 })();
