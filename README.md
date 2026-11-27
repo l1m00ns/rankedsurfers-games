@@ -40,6 +40,10 @@ signed with `RS_SECRET` (or a per-process secret when it is not set).
 direct cross-origin API client. Custom domains are optional: the session cookie never
 leaves the Vercel origin.
 
+If the Render service URL changes, update both `RS_API_BASE` and the `/api` rewrite
+destination in `vercel.json`: the rewrite is static configuration, not an environment
+variable.
+
 ## Local run (split, two origins)
 
 Run the backend on one port and point a static server at this folder:
