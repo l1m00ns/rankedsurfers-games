@@ -1,0 +1,14 @@
+{
+  "_read_me": "The radio's settings (R11; stations R24, 18 Nov 2026: radio/STATIONS-2026-11-18.md says what was checked for each). OWNER: up to 12 stations, one per line below. The FIRST station is the one a new player starts on. kind is youtube or soundcloud; link is a YouTube playlist, live stream or video, or a SoundCloud playlist (sets), artist or track. To change a station's music, change its link (that one line). A station may have \"links\": [..] instead of \"link\": several lists, one is picked at random each time the station is started; to give UG your own playlist, replace the address in its link (the UG line). A link that is not a real YouTube / SoundCloud address is dropped (see the browser console). An entry with placeholder true and no link is an empty slot (the menu does not show it). Today's stations are each a channel's own uploads list on YouTube (UULF... is the channel's videos without Shorts), so they follow the channel's newest releases by themselves. showVideo: false (the owner's decision of 18 Nov 2026, see RADIO.md) plays with no video shown; true shows YouTube's player at 200 x 200, which is what YouTube's rules ask for. kinds.soundcloud is false until you have read RADIO.md (SoundCloud's API terms on games and commercial sites). duringRanked / duringPractice: visible (music keeps playing in a run), pause (pauses for the run and resumes after), unload (the player leaves the page for the run and comes back after). youtubeHost: www.youtube.com or www.youtube-nocookie.com (RADIO.md).",
+  "version": 1,
+  "kinds": { "youtube": true, "soundcloud": false },
+  "duringRanked": "visible",
+  "duringPractice": "visible",
+  "youtubeHost": "www.youtube.com",
+  "showVideo": false,
+  "stations": [
+    { "name": "Drum and bass", "kind": "youtube", "link": "https://www.youtube.com/playlist?list=UULFr8oc-LOaApCXWLjL7vdsgw" },
+    { "name": "Breakcore", "kind": "youtube", "link": "https://www.youtube.com/playlist?list=UULFmP7Zo4xw3IjbDl1L3CFz8g" },
+    { "name": "UG", "kind": "youtube", "link": "https://www.youtube.com/playlist?list=UULFnOs8IGAnAS87jd4PGjTgog" }
+  ]
+}

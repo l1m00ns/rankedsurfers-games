@@ -1,0 +1,104 @@
+/* RS Pass screen (R8). Uses the menu's tokens and classes (menu.css :root, .card, .btn, .lbl-s, .ph); everything here is rp-. */
+#panel[data-id="pass"]:has(.rp-status) { width: min(980px, calc(100vw - 440px)); }   /* R16: only the pass screen, the Soon card keeps its size */
+.rp-status { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 22px; margin-bottom: 14px; }
+.rp-status > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.rp-status b { font: 600 20px/1.2 var(--display); }
+.rp-status small, .rp-progress small { font: 500 12.5px/1.4 var(--text); color: var(--muted); }
+.rp-status.on { background: linear-gradient(160deg, rgba(255,240,190,.95), rgba(255,255,255,.75)); }
+.rp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.rp-q { font: 500 12.5px/1.3 var(--text); color: var(--muted); }
+.rp-pay { padding: 16px 20px; margin-bottom: 14px; display: grid; gap: 8px; }
+.rp-pay code { font: 600 12px/1.4 ui-monospace, monospace; word-break: break-all; background: rgba(255,255,255,.7); padding: 8px 10px; border-radius: 10px; }
+.rp-progress { display: grid; grid-template-columns: 1fr minmax(160px, 38%); align-items: end; gap: 18px; margin: 18px 0 12px; }
+.rp-progress > div:first-child { display: grid; gap: 3px; }
+.rp-progress b { font: 300 34px/1 var(--display); letter-spacing: -.02em; } .rp-progress b small { font-size: 15px; }
+.rp-bar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+.rp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold1), var(--gold2)); }
+.rp-track { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; scroll-padding-left: 56px; }
+.rp-lanes { position: sticky; left: 0; z-index: 1; background: linear-gradient(90deg, rgba(232,243,253,.96) 80%, transparent); border-radius: 14px; display: grid; grid-template-rows: 18px 1fr 1fr; gap: 8px; flex: 0 0 44px; }
+.rp-lanes span { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; justify-self: center; font: 500 10.5px/1 var(--small); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.rp-lanes span:first-child { grid-row: 2; } .rp-lanes span:last-child { grid-row: 3; }
+.rp-col { flex: 0 0 116px; display: grid; grid-template-rows: 18px auto auto; gap: 8px; scroll-snap-align: start; }
+.rp-n { text-align: center; font: 600 12px/18px var(--text); color: var(--faint); } .rp-col.on .rp-n { color: var(--navy); }
+.rp-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 148px; padding: 12px 8px 10px; border-radius: 18px; text-align: center;
+  background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px var(--edge), 0 10px 22px -18px rgba(20,70,160,.5); }
+.rp-tile.pass { background: linear-gradient(170deg, rgba(255,236,170,.75), rgba(255,255,255,.6)); }
+.rp-tile.locked { opacity: .55; filter: saturate(.6); }
+.rp-tile.ready { box-shadow: inset 0 0 0 2px var(--gold2), 0 14px 26px -16px rgba(220,140,20,.6); }
+.rp-tile svg { width: 40px; height: 40px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin: 4px 0; }
+.rp-swatch { width: 40px; height: 40px; border-radius: 50%; margin: 4px 0; box-shadow: inset 0 0 0 3px rgba(255,255,255,.8); }
+.rp-tile b { font: 600 12.5px/1.2 var(--text); } .rp-tile small { font: 500 10px/1.2 var(--small); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rp-tile .btn.sm { height: 28px; padding: 0 12px; font-size: 12px; margin-top: 4px; }
+.rp-done { margin-top: 4px; font: 700 15px/28px var(--text); color: #1d9a5a; }
+.rp-lock { margin-top: 4px; min-height: 28px; font: 500 10px/28px var(--small); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.rp-rules { font: 500 12.5px/1.5 var(--text); color: var(--muted); margin: 6px 0 16px; }
+.rp-colors { display: grid; gap: 8px; margin-bottom: 18px; } .rp-colors > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rp-c { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(255,255,255,.85); } .rp-c.on { outline: 3px solid var(--navy); outline-offset: 2px; }
+.rp-prev { margin-top: 10px; display: grid; gap: 8px; }
+.rp-soon { place-content: center; text-align: center; min-height: 180px; border: 2px dashed rgba(40,90,170,.2); background: rgba(255,255,255,.4); } .rp-soon b { font-size: 30px; }
+.rp-err { background: rgba(220,60,40,.1); }
+@media (max-width: 900px) { #panel[data-id="pass"]:has(.rp-status) { width: auto; } .rp-status { flex-direction: column; align-items: stretch; } .rp-acts { justify-content: flex-start; } .rp-progress { grid-template-columns: 1fr; } .rp-col { flex-basis: 100px; } }
+/* the look editor (fixed lists from the lobby) */
+.rp-look { display: grid; gap: 10px; margin: 6px 0 18px; }
+.rp-look-row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; }
+.rp-look-row > div { display: flex; flex-wrap: wrap; gap: 6px; } .rp-look-row .btn.sm { height: 32px; text-transform: capitalize; }
+.rp-look-row .btn.on { background: var(--navy); color: #fff; }
+@media (max-width: 640px) { .rp-look-row { grid-template-columns: 1fr; } }
+/* name styles other players see (passNameClass): drawn by the page only */
+.rp-ns-gradient { background: linear-gradient(90deg, var(--rp-name, #f3b33f), #ff5fa2); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.rp-ns-outline { -webkit-text-stroke: 1px var(--rp-name, #f3b33f); color: #fff !important; }
+.rp-ns-glow { text-shadow: 0 0 6px var(--rp-name, #f3b33f), 0 0 1px rgba(0,0,0,.4); }
+
+/* R16 (menu): first-version look on the profile cards: banner (placeholder colours until art/pass/banner-*.webp exist) and title */
+.rp-banner { background-size: cover; background-position: center; }
+.rp-banner-dawn { background-image: linear-gradient(120deg, rgba(255,214,140,.85), rgba(255,140,170,.55)); }
+.rp-banner-tide { background-image: linear-gradient(120deg, rgba(70,200,210,.75), rgba(42,108,212,.55)); }
+.rp-banner-grid { background-image: linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(120deg, #8a5cf6, #2a9df4); background-size: 18px 18px, 18px 18px, cover; }
+.rp-banner-storm { background-image: linear-gradient(120deg, rgba(20,30,60,.85), rgba(80,90,140,.6)); color: #fff; }
+.rp-title { display: block; margin-top: 2px; font: 600 11px/1.2 var(--small, inherit); letter-spacing: .14em; text-transform: uppercase; color: #b47400; }
+
+/* R16 (owner: "the rs pass ui looks a bit weird"): tidied, same look (menu tokens, glass cards, gold for the pass).
+   One visible scrollbar (the panel's, thin like the menu list); the track scrolls sideways by swipe, wheel or the arrows,
+   with snap and soft edges, never a card cut hard at the edge. */
+#panel[data-id="pass"] { scrollbar-width: thin; scrollbar-color: rgba(16,42,78,.22) transparent; }
+.rp-status.compact { padding: 12px 18px; margin-bottom: 10px; } .rp-status.compact b { font-size: 16px; } .rp-status.compact > div:first-child { gap: 2px; }
+.rp-progress { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 12px 0 8px; }
+.rp-progress > div.rp-p-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.rp-p-top b { font: 300 30px/1 var(--display); letter-spacing: -.02em; } .rp-p-top > span:nth-child(2) { font: 500 14px/1 var(--text); color: var(--muted); }
+.rp-p-top .lbl-s { margin-left: auto; }
+.rp-trackwrap { position: relative; margin: 8px 0 18px; }
+.rp-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 4px 2px 8px; scroll-padding: 0 2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%); }
+.rp-scroll::-webkit-scrollbar { display: none; }
+.rp-trackwrap[data-at="start"] .rp-scroll { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 48px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 48px), transparent 100%); }
+.rp-trackwrap[data-at="end"] .rp-scroll { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 100%); }
+.rp-trackwrap[data-at="both"] .rp-scroll { -webkit-mask-image: none; mask-image: none; }
+.rp-rows { display: grid; grid-template-columns: repeat(var(--n), 124px); gap: 10px; }
+.rp-rh { grid-column: 1 / -1; margin-top: 4px; }
+.rp-rh > span { position: sticky; left: 0; display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 2px 4px; }
+.rp-rh b { font: 600 16px/1.2 var(--display); color: var(--navy); } .rp-rh.pass b { color: #b47400; }
+.rp-rh small { display: inline-flex; align-items: center; gap: 5px; font: 500 12px/1.2 var(--text); color: var(--muted); }
+.rp-rh svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.rp-tile { scroll-snap-align: start; min-height: 176px; padding: 10px 8px; gap: 4px; }
+.rp-tile .rp-n { font: 600 10.5px/1 var(--small); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.rp-tile.far { opacity: .78; } .rp-tile.claimed { opacity: 1; }
+.rp-rh.locked ~ .rp-tile.pass:not(.claimed) { opacity: .6; filter: saturate(.75); }
+.rp-pic { width: 72px; height: 72px; display: grid; place-items: center; margin: 2px 0; }
+.rp-tile .rp-pic img { width: 72px; height: 72px; object-fit: contain; border-radius: 14px; }
+.rp-tile .rp-pic svg { width: 72px; height: 72px; stroke: none; margin: 0; }
+.rp-tile .rp-swatch { width: 52px; height: 52px; margin: 12px 0 10px; }
+.rp-tile.free .art-neutral rect { fill: rgba(42,108,212,.09); stroke: rgba(42,108,212,.2); }
+.rp-tile.pass .art-neutral rect { fill: rgba(243,179,63,.2); stroke: rgba(180,116,0,.3); }
+.rp-tile.pass .art-neutral g { stroke: rgba(120,80,0,.65); }
+.rp-done { font: 700 12px/28px var(--text); color: #1d9a5a; } .rp-lock { font: 600 10px/28px var(--small); }
+.rp-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.94); box-shadow: 0 8px 20px -10px rgba(20,70,160,.6), inset 0 0 0 1px var(--edge); }
+.rp-arrow svg { width: 18px; height: 18px; fill: none; stroke: var(--navy); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rp-arrow.l { left: -8px; } .rp-arrow.r { right: -8px; }
+.rp-trackwrap[data-at="start"] .rp-arrow.l, .rp-trackwrap[data-at="end"] .rp-arrow.r, .rp-trackwrap[data-at="both"] .rp-arrow { display: none; }
+.rp-look { gap: 12px; } .rp-look .rp-colors { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.rp-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 18px; min-height: 64px; }
+.rp-preview .player-label { font: 600 22px/1.1 var(--display); color: var(--navy); }
+.rp-preview .rp-title { margin: 0; flex-basis: 100%; }
+.rp-local { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 18px 0 4px; padding: 10px 12px; border: 1px dashed rgba(180,116,0,.45); border-radius: 14px; }
+.rp-local small { font: 500 11px/1.35 var(--text); color: var(--muted); flex: 1 1 220px; }
+@media (max-width: 900px) { .rp-rh > span { max-width: calc(100vw - 80px); } .rp-rows { grid-template-columns: repeat(var(--n), 112px); } .rp-arrow { display: none; } .rp-p-top .lbl-s { margin-left: 0; flex-basis: 100%; } }

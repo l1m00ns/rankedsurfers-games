@@ -1,0 +1,38 @@
+/* plaza-station.css (R7): the few pieces the walk-around station has that menu-game's hub did not (the Room chip's list,
+   the Report form on a player's card, a note line on the card). Everything else is menu-game's own fable.css. */
+.hub-room b { margin-left: 4px; }
+.hub-rooms { display: flex; flex-direction: column; gap: 6px; min-width: 240px; max-height: 60vh; overflow: auto; }
+.hub-rooms .hub-room-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px; border-radius: 12px; }
+.hub-rooms .hub-room-row.you { background: rgba(255,255,255,.55); }
+.hub-rooms .hub-room-row span { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.hub-rooms .hub-room-row small { font: 600 11.5px/1.2 var(--small, inherit); color: var(--muted, #5b6b80); }
+.hub-rooms .hub-room-row em { font-style: normal; font: 700 11px/1 var(--small, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #5b6b80); }
+.hub-rooms .hub-rooms-note { padding: 6px 8px; font: 600 12.5px/1.3 var(--small, inherit); color: var(--muted, #5b6b80); }
+#hubcard .hc-note { margin: 10px 2px 0; font: 600 12.5px/1.35 var(--small, inherit); color: var(--navy, #12305a); }
+#hubcard .hc-report { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+#hubcard .hc-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+#hubcard .hc-reasons label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.6); font: 600 12.5px/1 var(--small, inherit); cursor: pointer; }
+#hubcard .hc-reasons input { accent-color: var(--navy, #12305a); }
+#hubcard .hc-detail { height: 34px; border-radius: 10px; border: 1px solid rgba(16,42,78,.15); padding: 0 10px; font: 600 13px/1 var(--text, inherit); }
+#hubcard .hc-fine { font: 600 11px/1.3 var(--small, inherit); color: var(--muted, #5b6b80); }
+#tags .tag.player.typing .tag-name::after { content: '…'; margin-left: 2px; }
+/* ---- R29: the lobby 1v1 invite (plaza-duel.js): the inviter's waiting note and the invited player's card, the same pill
+   as the lobby's other asks (fable.css #duelask / #friendask) */
+#hubhud .lobby-duel { position: fixed; left: 50%; top: 88px; z-index: 7; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 999px; animation: hub-in .4s var(--ease) both; }
+#hubhud .lobby-duel .ld-text { margin-right: 4px; font: 600 13.5px/1.25 var(--text, inherit); color: var(--navy, #12305a); overflow-wrap: anywhere; }
+#hubhud .lobby-duel.invite + .lobby-duel, #hubhud .lobby-duel + .lobby-duel.invite { top: 146px; }
+html.hub #hubhud .lobby-duel { background-color: rgba(255,255,255,.84); }
+@media (max-width: 520px) { #hubhud .lobby-duel { border-radius: 20px; flex-wrap: wrap; justify-content: center; padding: 10px 12px; } #hubhud .lobby-duel .ld-text { flex: 1 0 100%; text-align: center; margin: 0; } }
+/* ---- end R29 */
+
+/* ---- R35: lobby voice (plazaVoice): the Voice switch and Hold-to-talk in the dock (fable.css .hub-mic-slot .mic); the
+   floating match pill is not drawn in the lobby (the dock shows the same state) */
+#hubhud .hub-mic-slot { display: inline-flex; gap: 4px; align-items: center; } #hubhud .hub-mic-slot[hidden], #hubhud .hub-mic-slot .mic[hidden] { display: none; }
+#hubhud .hub-mic-slot .mic { cursor: pointer; border-radius: 999px; } #hubhud .hub-mic-slot .plaza-voice:not(.on) { color: var(--muted, #5b6b80); }
+#hubhud .hub-mic-slot .plaza-voice.on { box-shadow: inset 0 0 0 2px rgba(62,229,141,.7); }
+html.hub .rs-voice-mic { display: none !important; }
+/* ---- end R35 */
+/* ---- R35 labels: the two lobby voice buttons keep their words on phones too (fable.css hides dock labels under 900 px) */
+@media (max-width: 900px) { #hubhud .hub-mic-slot .mic .mic-label { display: inline; font-size: 11.5px; white-space: nowrap; } #hubhud .hub-mic-slot .mic { padding: 0 12px; } }
+#hubhud .hub-mic-slot .plaza-voice.error { color: #b3261e; box-shadow: inset 0 0 0 2px rgba(179,38,30,.45); }
+/* ---- end R35 labels */

@@ -1,0 +1,111 @@
+/* radio.css: the radio card (R11; the one-row look is R24, 18 Nov 2026 evening). The menu's own look: its glass card,
+   navy, gold, fonts and easings (menu.css :root), round quiet buttons like the top bar's.
+   Before Play: ONE row, 300 px at most (Radio | station | Play | volume | more), no box.
+   After Play: the official player under that row at exactly 200 x 200, YouTube's minimum
+   (developers.google.com/youtube/terms/required-minimum-functionality), so the card is 222 px wide. The player is never
+   hidden while it plays and nothing is drawn over it: the card sits above the page's own layers (z-index 40), and the
+   station list and "more" open INSIDE the card and push the player down instead of covering it. Square corners on the
+   player on purpose: a rounded, clipped box would cut off its corners ("must not obscure any part"). */
+.rs-radio {
+  --rr-w: 200px; --rr-h: 200px;
+  position: fixed; z-index: 40; top: 92px; right: 40px; box-sizing: border-box; width: 300px; max-width: calc(100vw - 32px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; padding: 6px; border-radius: 24px;
+  font: 500 13px/1.25 var(--text, system-ui, sans-serif); color: var(--navy, #0c2342);
+  transition: transform .35s var(--ease, ease), opacity .25s var(--ease, ease);
+  animation: rr-in .45s var(--ease, ease) both;
+}
+@keyframes rr-in { from { opacity: 0; transform: translateY(-8px); } }
+.rs-radio.tall { border-radius: 20px; }
+.rs-radio button { font: inherit; border: 0; cursor: pointer; color: inherit; }
+
+/* the row */
+.rs-radio .rr-title { order: 1; flex: none; padding: 0 2px 0 8px; font: 600 13.5px/1 var(--display, system-ui, sans-serif); letter-spacing: -.01em; }
+.rs-radio .rr-pick { order: 2; flex: 1 1 0; min-width: 0; height: 30px; display: flex; align-items: center; gap: 3px; padding: 0 8px 0 10px; border-radius: 999px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(40,90,170,.12); font: 600 11px/1 var(--text, system-ui, sans-serif); color: var(--navy, #0c2342); text-align: left; transition: background .3s var(--ease, ease); }
+.rs-radio .rr-pick:hover { background: #fff; }
+.rs-radio .rr-now { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }
+.rs-radio .rr-caret { flex: none; width: 5px; height: 5px; margin: -3px 2px 0 0; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); opacity: .55; }
+.rs-radio .rr-pick[aria-expanded="true"] .rr-caret { transform: rotate(225deg); margin-top: 3px; }
+.rs-radio .rr-btn { height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(40,90,170,.12); font: 600 12px/1 var(--text, system-ui, sans-serif); color: var(--navy, #0c2342); transition: transform .3s var(--ease, ease), background .3s var(--ease, ease); }
+.rs-radio .rr-btn:hover:not(:disabled) { transform: translateY(-1px); background: #fff; }
+.rs-radio .rr-btn:disabled { opacity: .45; cursor: default; }
+/* round icon buttons: the shapes are drawn here (no icon font, no image) */
+.rs-radio .rr-ic { flex: none; width: 30px; padding: 0; border-radius: 50%; display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 1px; }
+.rs-radio .rr-ic::before { content: ""; display: block; box-sizing: border-box; }
+.rs-radio .rr-play { order: 3; background: linear-gradient(180deg, var(--gold1, #ffe28c), var(--gold2, #f3b33f)); color: #2a1a00; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 0 rgba(160,90,0,.25); }
+.rs-radio .rr-play:hover:not(:disabled) { background: linear-gradient(180deg, var(--gold1, #ffe28c), var(--gold2, #f3b33f)); }
+.rs-radio .rr-play::before { margin-left: 3px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+.rs-radio.playing .rr-play::before { margin: 0; width: 10px; height: 12px; border-width: 0 3.5px; border-color: currentColor; }
+.rs-radio .rr-next::before { border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+.rs-radio .rr-next::after { content: ""; display: block; width: 2.5px; height: 10px; border-radius: 1px; background: currentColor; }
+.rs-radio .rr-stop::before { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
+.rs-radio .rr-more::before { width: 3.5px; height: 3.5px; margin: 0 6px; border-radius: 50%; background: currentColor; box-shadow: -6px 0 0 currentColor, 6px 0 0 currentColor; }
+.rs-radio .rr-vol { order: 4; flex: none; width: 40px; min-width: 0; margin: 0 1px; accent-color: var(--blue, #2a6cd4); }
+.rs-radio .rr-more { order: 5; }
+.rs-radio .rr-next, .rs-radio .rr-stop, .rs-radio .rr-screen { display: none; }
+
+/* what opens under the row, inside the card: the station list, "more", a message */
+.rs-radio .rr-stations, .rs-radio .rr-extra, .rs-radio .rr-msg { order: 20; flex: 0 0 100%; min-width: 0; }
+.rs-radio .rr-stations { display: grid; gap: 2px; padding: 0 0 1px; }
+.rs-radio .rr-st { height: 30px; width: 100%; padding: 0 12px; border-radius: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; background: transparent; font: 600 12px/1 var(--text, system-ui, sans-serif); color: var(--muted, rgba(16,42,78,.64)); transition: background .25s var(--ease, ease), color .25s; }
+.rs-radio .rr-st:hover:not(:disabled) { background: rgba(255,255,255,.75); color: var(--navy, #0c2342); }
+.rs-radio .rr-st.on { background: var(--navy, #0c2342); color: #fff; }
+.rs-radio .rr-st.ph { font-style: italic; opacity: .6; cursor: default; }
+.rs-radio .rr-none { margin: 0; padding: 0 12px; font: 600 12px/30px var(--text, system-ui, sans-serif); color: var(--muted, rgba(16,42,78,.64)); }
+.rs-radio .rr-extra { display: grid; gap: 5px; padding: 0 0 1px; }
+.rs-radio .rr-my { display: flex; gap: 5px; }
+.rs-radio .rr-input { flex: 1; min-width: 0; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px rgba(40,90,170,.16); font: 500 12px/1 var(--text, system-ui, sans-serif); color: var(--navy, #0c2342); }
+.rs-radio .rr-my .rr-btn { flex: none; }
+.rs-radio .rr-input:focus-visible, .rs-radio button:focus-visible, .rs-radio .rr-vol:focus-visible, .rs-radio .rr-src:focus-visible { outline: 2px solid var(--blue, #2a6cd4); outline-offset: 2px; }
+/* "Open on YouTube": a quiet button like the others, not a default blue link */
+.rs-radio .rr-src { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 999px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(40,90,170,.12); font: 600 12px/1 var(--text, system-ui, sans-serif); color: var(--navy, #0c2342); text-decoration: none; transition: background .3s var(--ease, ease); }
+.rs-radio .rr-src:hover { background: #fff; }
+.rs-radio .rr-msg { margin: 0; padding: 0 8px 2px; font-size: 12px; color: var(--muted, rgba(16,42,78,.64)); }
+.rs-radio .rr-msg:empty { display: none; }
+
+/* NO VIDEO SHOWN: the owner's decision of 18 Nov 2026 and the default (RADIO.md). The card stays the one row while it
+   plays: station | Pause | Next | Stop | volume | more. The official player frame stays in the page at its real
+   200 x 200 size and keeps playing, inside a zero-size holder that clips it: not visible, no room, no clicks. */
+.rs-radio:not(.show-video).has-player .rr-screen { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.rs-radio:not(.show-video) .rr-frame { width: var(--rr-w); height: var(--rr-h); pointer-events: none; }
+.rs-radio:not(.show-video).has-player .rr-title { display: none; }
+.rs-radio:not(.show-video).has-player .rr-next, .rs-radio:not(.show-video).has-player .rr-stop { display: grid; order: 3; }
+
+/* VIDEO SHOWN (class show-video: stations.json "showVideo": true, or "Show video" under "more"): the layout that keeps
+   YouTube's required minimum. The card is as narrow as the player, the player sits under the row at exactly
+   200 x 200, its buttons under it. No border, shadow, rounding or element over the player. */
+.rs-radio.show-video.has-player { width: calc(var(--rr-w) + 22px); padding: 8px 10px 10px; gap: 6px 4px; }
+.rs-radio.show-video.has-player .rr-title { padding-left: 2px; }
+.rs-radio.show-video.has-player .rr-more { order: 3; }
+.rs-radio.show-video.has-player .rr-stations { order: 4; }
+.rs-radio.show-video.has-player .rr-extra { order: 5; }
+.rs-radio.show-video.has-player .rr-screen { order: 6; display: block; flex: none; position: relative; width: var(--rr-w); height: var(--rr-h); background: #0c2342; }
+.rs-radio .rr-frame { display: block; width: 100%; height: 100%; border: 0; }
+.rs-radio.show-video.has-player .rr-play { order: 7; }
+.rs-radio.show-video.has-player .rr-next { order: 8; display: grid; }
+.rs-radio.show-video.has-player .rr-stop { order: 9; display: grid; }
+.rs-radio.show-video.has-player .rr-vol { order: 10; flex: 1 1 0; width: 0; }
+.rs-radio.show-video.has-player .rr-msg { order: 11; }
+.rs-radio.hidden-player .rr-screen { display: none; }   /* setHidden(): pauses first (no hidden player ever plays) */
+
+/* the lobby (walk-around station): same place, a little closer to the edge */
+.rs-radio[data-place="lobby"] { right: 28px; }
+
+/* a run (owner, 18 Nov after the release: "radio looks weird in game make it the same as lobby"): the SAME row as on the
+   home screen and in the lobby, same parts; only its place differs: at the right edge under the pause button */
+.rs-radio[data-place="run"] { top: 76px; right: 18px; }
+
+@media (max-width: 900px) {
+  .rs-radio { top: 64px; right: 16px; }
+  .rs-radio[data-place="run"] { top: 70px; right: 12px; }
+}
+/* touch screens: every control at least 44 x 44. The volume slider leaves the one row there (a phone has volume keys);
+   it is back under the player once something plays. */
+@media (pointer: coarse) {
+  .rs-radio .rr-pick, .rs-radio .rr-btn, .rs-radio .rr-st, .rs-radio .rr-input, .rs-radio .rr-src { height: auto; min-height: 44px; }
+  .rs-radio .rr-ic { width: 44px; height: 44px; }
+  .rs-radio .rr-vol { height: 44px; }
+  .rs-radio:not(.show-video) .rr-vol, .rs-radio.show-video:not(.has-player) .rr-vol { display: none; }
+  .rs-radio.show-video.has-player { gap: 4px 4px; padding: 6px 10px 8px; }
+}
+.rs-radio[hidden], .rs-radio [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .rs-radio { animation: none; transition: none; } }

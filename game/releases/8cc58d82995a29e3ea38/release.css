@@ -1,0 +1,3 @@
+/* release R6: the game is its own page (storm.html) in a frame, where the canvas was; same place, same fade-in */
+#world iframe#game { border: 0; background: transparent; opacity: 0; transition: opacity .9s var(--ease); color-scheme: normal; }
+html.ready #world iframe#game { opacity: 1; }

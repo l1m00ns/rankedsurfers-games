@@ -1,0 +1,111 @@
+/* mobile.css (R16, 17 Nov): the menu, the station and a run on a phone. FITTING ONLY: the approved look stays (same
+   colours, fonts, shapes); controls get a 44 px touch size on touch screens, everything keeps clear of the notch and the
+   home bar (safe-area insets), the game takes every touch itself (no scroll, no zoom, no pull-to-refresh), and the
+   Explore button is there on a phone (it has no W A S D). Loaded last (index.html). Checked by test/mobile/. */
+
+/* ---------- the game owns its touches; the page never scrolls, zooms or pulls to refresh ---------- */
+html, body { overscroll-behavior: none; }
+#world, #world #game { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#ui, #panel-wrap, #overlay, #hud, #hubhud, #signin { touch-action: manipulation; }   /* taps and scrolling lists, no double-tap zoom */
+html.ingame body { touch-action: none; }
+
+/* ---------- 44 px to touch (touch screens only; a mouse keeps the desktop sizes) ---------- */
+@media (pointer: coarse) {
+  .menu button { min-height: 44px; align-items: center; }
+  .mode button { min-height: 44px; }
+  .tabs button { min-height: 44px; }
+  .btn.sm { min-height: 44px; }
+  .snum, .srows.short .snum { min-height: 44px; }
+  .srange { height: 44px; }
+  .scell { min-height: 44px; }
+  .scell kbd.bind { height: 44px; }
+  .qtabs button, .cg .srow .qtabs button { min-height: 44px; min-width: 44px; }   /* .cg: the Custom panel's "First to" row */
+  /* the switch keeps its look and size; an invisible ring around it takes the finger (48 x 44) */
+  .tog::before { content: ""; position: absolute; top: -8px; bottom: -8px; left: 0; right: 0; }
+  .support-amounts button { min-height: 44px; }
+  .support-amount input { min-height: 44px; }
+  #panel button:not(.character-card):not(.rs-tile):not(.pr-card):not(.rp-c):not(.tog), #panel input:not([type=checkbox]):not([type=radio]):not([type=range]), #panel select { min-height: 44px; }
+  #panel .rp-c { width: 44px; height: 44px; }
+  #signin button, #signin input { min-height: 44px; }
+  .icon, .me { min-width: 44px; min-height: 44px; }
+}
+
+/* ---------- the notch and the home bar (viewport-fit=cover is set in index.html) ---------- */
+@media (max-width: 900px) {
+  .top { top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); }
+  .menu { left: max(8px, env(safe-area-inset-left)); }
+  .play { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
+  #panel { top: max(70px, calc(env(safe-area-inset-top) + 56px)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+  #hud .dist { bottom: max(30px, calc(env(safe-area-inset-bottom) + 12px)); }
+  #hud .dist.l { left: max(14px, env(safe-area-inset-left)); } #hud .dist.r { right: max(14px, env(safe-area-inset-right)); }
+  #pausebtn { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
+  .run-hud { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+}
+
+/* ---------- a phone held sideways (short screen): the list scrolls, the Play card stays reachable ---------- */
+@media (max-width: 900px) and (max-height: 500px) {
+  .menu { top: max(64px, calc(env(safe-area-inset-top) + 50px)); bottom: max(12px, env(safe-area-inset-bottom)); right: auto; width: min(46vw, 300px); }
+  .play { left: auto; width: min(48vw, 380px); }
+  #panel { top: max(60px, calc(env(safe-area-inset-top) + 48px)); }
+}
+
+/* ---------- Explore (the station) on a phone: a button, no keys to show ---------- */
+@media (max-width: 900px) {   /* top right, under the top bar: the one free corner on a phone (the list is left, Play is low) */
+  .hub-explore { display: flex; left: auto; right: max(16px, env(safe-area-inset-right)); top: max(70px, calc(env(safe-area-inset-top) + 56px)); bottom: auto; min-height: 44px; }
+  html.ingame .hub-explore, html.hub .hub-explore, html.panel-open .hub-explore { transform: translateX(140%); }
+}
+@media (pointer: coarse) { .hub-explore .he-keys { display: none; } .hub-explore { min-height: 44px; } }
+
+/* ---------- the station HUD on a phone ---------- */
+@media (max-width: 900px) {
+  #hubhud .hub-top { top: max(66px, calc(env(safe-area-inset-top) + 52px)); left: max(16px, env(safe-area-inset-left)); }
+  #hubhud.touch .hub-stick { left: max(18px, env(safe-area-inset-left)); bottom: max(128px, calc(env(safe-area-inset-bottom) + 118px)); }
+  #hubhud.touch .hub-jump { right: max(22px, env(safe-area-inset-right)); }
+}
+@media (pointer: coarse) { #hubhud button, #hubhud input { min-height: 44px; } #hubhud .hub-dock button { min-width: 44px; } #hubcard button, #hubcard input, #hubcard label { min-height: 44px; } }
+/* a narrow phone: the chip row wraps to two lines (it ran off the right edge at 360 px); the emote bar moves down a line */
+@media (max-width: 380px) {
+  #hubhud .hub-top { right: max(16px, env(safe-area-inset-right)); flex-wrap: wrap; row-gap: 8px; }
+  #hubhud.touch .hub-dock { top: 166px; }
+}
+/* a phone held sideways (390 px high): stick bottom left, chat between the stick and Play, emotes and jump on the right */
+@media (max-width: 900px) and (max-height: 500px) {
+  #hubhud.touch .hub-stick { left: max(18px, env(safe-area-inset-left)); bottom: max(16px, calc(env(safe-area-inset-bottom) + 6px)); }
+  #hubhud.touch .hub-chat { left: max(166px, calc(env(safe-area-inset-left) + 150px)); bottom: max(16px, calc(env(safe-area-inset-bottom) + 6px)); width: min(270px, calc(52vw - 178px)); }
+  #hubhud.touch .hub-dock { left: auto; right: max(16px, env(safe-area-inset-right)); top: 116px; }
+  #hubhud.touch .hub-jump { right: max(22px, env(safe-area-inset-right)); bottom: auto; top: 176px; }
+  #hubhud.touch .hub-prompt { right: max(104px, calc(env(safe-area-inset-right) + 88px)); bottom: auto; top: 176px; }
+  html:has(#hubhud.touch) #hubcard, #hubcard { top: max(62px, env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - 76px); overflow-y: auto; }
+}
+
+/* ---------- the match screens and the pause menu (play.js overlays) on a touch screen ---------- */
+@media (pointer: coarse) {
+  .gx-btn, .rs-vote-b { min-height: 44px; }
+  .gx-mute { min-width: 44px; min-height: 44px; }
+  .gx-quick { min-height: 44px; min-width: 44px; }
+  #overlay input, #overlay textarea, #overlay select { min-height: 44px; }
+}
+/* the chat bar never makes the sheet wider than the screen (the larger touch sizes above pushed it out at 360 px) */
+.gx-sheet > * { max-width: 100%; }
+.gx-chatbar { min-width: 0; max-width: 100%; } .gx-chatbar input { flex: 1 1 0; min-width: 0; }
+@media (max-width: 400px) { .gx-quick:nth-child(n+2) { display: none; } }
+
+/* ---------- the on-screen keyboard: mobile.js sets --kb (its height); a focused field in a fixed box moves above it ---------- */
+html.kb-open #hubhud .hub-chat { bottom: calc(var(--kb, 0px) + 8px); }
+html.kb-open #hubhud.touch .hub-stick, html.kb-open #hubhud.touch .hub-jump { display: none; }
+
+/* ---------- the radio on a phone: never wider than the screen, buttons to touch, scrolls on a short screen ---------- */
+@media (max-width: 900px) {
+  .rs-radio { right: max(16px, env(safe-area-inset-right)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 76px); overflow-y: auto; }
+}
+@media (pointer: coarse) { .rs-radio .rr-btn, .rs-radio .rr-st, .rs-radio .rr-hide, .rs-radio .rr-input { min-height: 44px; } .rs-radio .rr-vol { height: 44px; } }
+
+/* ---------- the practice crash card on a phone held sideways (it ran off the right edge at 844 x 390) ---------- */
+@media (pointer: coarse) { #pdeath .btn { min-height: 44px; } }
+@media (max-width: 900px) and (max-height: 500px) {
+  #pdeath { max-width: calc(100vw - 24px); bottom: max(12px, env(safe-area-inset-bottom)); gap: 12px; }
+  #pdeath .pd-b { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* R27 (18 Nov): the keystrokes box shows keyboard keys; on a touch screen it only lay under the voice switch */
+@media (hover: none) and (pointer: coarse) { #keystrokes { display: none !important; } }

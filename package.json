@@ -1,0 +1,15 @@
+{
+  "name": "rankedsurfers-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reverse Surfers web client: menu, Unity WebGL build, UI and audio",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-config.mjs",
+    "check": "node --check deploy-config.js && node --check scripts/build-config.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "license": "UNLICENSED"
+}

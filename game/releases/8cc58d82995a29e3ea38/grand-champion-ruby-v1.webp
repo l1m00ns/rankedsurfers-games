@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/game/releases/8cc58d82995a29e3ea38/">
+<script>(()=>{const run=async()=>{try{if(/(?:^|;\s*)rs_device=[a-f0-9]{64}(?:;|$)/.test(document.cookie))return;const n=navigator,s=screen,parts=[n.platform,n.language,(n.languages||[]).join(','),n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,s.width,s.height,s.colorDepth,devicePixelRatio,Intl.DateTimeFormat().resolvedOptions().timeZone];
+try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');parts.push(d?g.getParameter(d.UNMASKED_VENDOR_WEBGL):'',d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'',g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_VERTEX_ATTRIBS),g.getParameter(g.MAX_RENDERBUFFER_SIZE),(g.getSupportedExtensions()||[]).length);}}catch(e){}
+try{const c=document.createElement('canvas');c.width=260;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('ReverseSurfers 🏃 2026',2,2);x.fillStyle='rgba(102,204,0,.7)';x.font='18px Times';x.fillText('reversesurfers',4,28);parts.push(c.toDataURL());}catch(e){}
+try{const base=['monospace','sans-serif','serif'],fonts=['Arial','Verdana','Tahoma','Georgia','Courier New','Impact','Comic Sans MS','Trebuchet MS','Segoe UI','Roboto','Helvetica','Nunito','Ubuntu','Noto Sans'],sp=document.createElement('span');sp.style.cssText='position:absolute;left:-9999px;top:-9999px;font-size:72px;visibility:hidden';sp.textContent='mmmMMMwwwlli10';document.body.appendChild(sp);const w={};for(const b of base){sp.style.fontFamily=b;w[b]=sp.offsetWidth+'x'+sp.offsetHeight;}for(const f of fonts){let has=0;for(const b of base){sp.style.fontFamily='"'+f+'",'+b;if(sp.offsetWidth+'x'+sp.offsetHeight!==w[b]){has=1;break;}}parts.push(f+':'+has);}sp.remove();}catch(e){}
+const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(parts.join('|'))),hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');document.cookie='rs_device='+hex+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};if(document.body)run();else addEventListener('DOMContentLoaded',run);})();</script>
+<script>(()=>{const run=async()=>{try{const n=navigator,parts=['v2',n.platform,n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,Intl.DateTimeFormat().resolvedOptions().timeZone];
+try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');parts.push(d?g.getParameter(d.UNMASKED_VENDOR_WEBGL):'',d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'',g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_VERTEX_ATTRIBS),g.getParameter(g.MAX_RENDERBUFFER_SIZE),(g.getSupportedExtensions()||[]).length);}}catch(e){}
+try{const c=document.createElement('canvas');c.width=260;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('ReverseSurfers 🏃 2026',2,2);x.fillStyle='rgba(102,204,0,.7)';x.font='18px Times';x.fillText('reversesurfers',4,28);parts.push(c.toDataURL());}catch(e){}
+try{const base=['monospace','sans-serif','serif'],fonts=['Arial','Verdana','Tahoma','Georgia','Courier New','Impact','Comic Sans MS','Trebuchet MS','Segoe UI','Roboto','Helvetica','Nunito','Ubuntu','Noto Sans'],sp=document.createElement('span');sp.style.cssText='position:absolute;left:-9999px;top:-9999px;font-size:72px;visibility:hidden';sp.textContent='mmmMMMwwwlli10';document.body.appendChild(sp);const w={};for(const b of base){sp.style.fontFamily=b;w[b]=sp.offsetWidth+'x'+sp.offsetHeight;}for(const f of fonts){let has=0;for(const b of base){sp.style.fontFamily='"'+f+'",'+b;if(sp.offsetWidth+'x'+sp.offsetHeight!==w[b]){has=1;break;}}parts.push(f+':'+has);}sp.remove();}catch(e){}
+const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(parts.join('|'))),hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');document.cookie='rs_device2='+hex+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};if(document.body)run();else addEventListener('DOMContentLoaded',run);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Reverse Surfers | Ranked 1v1 runner game in your browser</title>
+<meta name="description" content="Reverse Surfers is a free ranked 1v1 endless runner you play in your browser. Race a real opponent on the same track, climb the leaderboard and earn hats, capes and auras. No download.">
+<link rel="canonical" href="https://reversesurfers.local/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://reversesurfers.local/"><meta property="og:title" content="Reverse Surfers"><meta property="og:description" content="Free ranked 1v1 endless runner in your browser. Race a real opponent and climb the leaderboard."><meta property="og:image" content="https://reversesurfers.local/game-icon.png">
+
+
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="gx.css">
+<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="fable.css">
+<link rel="stylesheet" href="radio/radio.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="release.css">
+<link rel="stylesheet" href="mobile.css"><!-- R16: phones (fits, 44 px touch, safe areas, the game owns its touches) -->
+<!-- SOUND (R10): master limiter, which screen is showing, soft page sounds. Before game.js: Unity makes its AudioContext after this. -->
+<script src="page-sound.js"></script>
+</head>
+<body>
+<!-- The game fills the screen: the Storm build (game.js) behind the menu. Every person and number comes from the
+     lobby (api.js); a match runs on the lobby's path (ranked.js). storm-release-1117, MENU.md. -->
+<div id="world" aria-hidden="true"></div>
+
+<div id="ui">
+  <header class="top">
+    <div class="brand"><span id="logo"></span><div class="season chip" style="visibility:hidden"><i class="dot gold"></i><span class="sep"></span><b id="season"></b></div></div>
+    <div class="right">
+      <div class="chip online"><i class="dot live"></i><b id="online">0</b>&nbsp;online</div>
+      <button class="icon" data-open="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="badge-n" style="display:none">0</span></button>
+      <button class="icon" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+      <button class="me" data-open="profile" aria-label="Profile settings"><span class="av">?</span><span class="who"><b></b><small><span id="mebadge"></span><span id="meelo">0</span> Elo</small></span></button>
+    </div>
+  </header>
+
+  <nav class="menu" aria-label="Main menu">
+    <div class="practice-nav-row"><button data-open="practice"><span>Practice</span></button><button class="practice-disclosure" data-practice-disclosure aria-label="Choose practice modes" aria-haspopup="dialog" aria-controls="practice-picker" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg></button></div>
+    <button data-open="locker"><span>Locker</span></button>
+    <button data-open="shop"><span>Shop</span><em class="new" aria-label="New items"></em></button>
+<button data-open="leaderboard"><span>Leaderboard</span></button>
+    
+    <button data-open="career"><span>Career</span></button>
+    
+    <button data-open="ranks"><span>Ranks</span></button>
+    <button data-open="friends"><span>Friends</span><em class="on" aria-label="Friend requests" style="display:none"></em></button>
+    <button data-open="support"><span>Support</span></button>
+  </nav>
+
+  <aside class="rank glass">
+    <span id="rankbadge"></span>
+    <div class="rk"><b>Unranked</b><div class="bar"><i style="--w:0%"></i></div></div>
+  </aside>
+
+  <section class="play">
+    <div class="mode" role="group" aria-label="Mode"><button class="on" data-mode="Normal">Normal</button><button data-mode="Blitz">Blitz</button><button data-mode="2v2">2v2</button><button data-mode="Custom">Custom</button><i class="pill"></i></div>
+    <button id="playbtn" class="playbtn"><span class="lbl">Play</span></button>
+  </section>
+</div>
+
+<div id="panel-wrap"><div id="panel" class="glass" role="dialog" aria-modal="false"></div></div>
+<div id="overlay"></div>
+<div id="hud"></div>
+<div id="curtain" aria-hidden="true"></div>
+<button id="pausebtn" class="glass" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+<script type="module" src="i18n.js"></script><!-- R55: French / English (features.js "french") -->
+<script type="module" src="menu.js"></script>
+<script type="module" src="game.js"></script>
+<script type="module" src="play.js"></script>
+<script type="module" src="custom-mount.js"></script>
+<script type="module" src="store.js"></script>
+<script type="module" src="pass-mount.js"></script>
+<script type="module" src="keys.js"></script>
+<script type="module" src="radio-mount.js"></script>
+<script type="module" src="discord-mount.js"></script>
+<script type="module" src="voice-mount.js"></script>
+<script type="module" src="fable.js"></script>
+<script type="module" src="look-guard.js"></script>
+<script type="module" src="mobile.js"></script>
+</body>
+</html>

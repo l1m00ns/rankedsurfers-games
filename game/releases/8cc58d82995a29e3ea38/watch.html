@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replay · Reverse Surfers</title>
+<link rel="stylesheet" href="menu.css">
+<style>
+  /* The match replay, like the site's: the rounds, and "Side by side": every runner of the round in their own view,
+     played together (two views in a duel, four in 2v2). Each view is its own copy of the game (replay.html?embed).
+     This page is the menu's side: it may draw names (it is not a game document); the views draw none. */
+  html, body { background: #0b1a33; }
+  #stage { position: fixed; inset: 0; display: grid; gap: 4px; padding: 0; background: #0d1d2c; }
+  #stage.n2 { grid-template-columns: 1fr 1fr; padding: 70px 12px 90px; align-content: center; }
+  #stage.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding: 70px 12px 90px; }
+  #stage .cell { position: relative; min-height: 0; overflow: hidden; background: #0d1d2c; }
+  #stage.n2 .cell { aspect-ratio: 16 / 9; border-radius: 18px; } #stage.n4 .cell { border-radius: 18px; }
+  #stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #stage .tag { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 6px 10px; border-radius: 10px; background: rgba(13,29,44,.55); backdrop-filter: blur(8px); color: #fff; font: 900 12px/1 var(--text); }
+  #stage .tag small { font-weight: 600; opacity: .8; margin-left: 6px; }
+  .wtop { position: fixed; left: 16px; top: 14px; right: 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; z-index: 3; width: fit-content; max-width: calc(100% - 96px); }
+  .wtop b { font: 600 13px/1 var(--text); color: var(--navy); }
+  .wtop .rounds, .wtop .sp { display: flex; gap: 4px; }
+  .wtop button, .rbar .sp button { height: 28px; padding: 0 11px; border-radius: 999px; font: 600 12px/1 var(--text); color: var(--muted); }
+  .wtop button.on, .rbar .sp button.on { background: #fff; color: var(--navy); box-shadow: 0 4px 10px -6px rgba(20,70,160,.5); }
+  .wtop button[disabled] { opacity: .45; }
+  .rbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 999px; z-index: 3; }
+  .rbar input[type=range] { flex: 1; min-width: 60px; accent-color: var(--blue); }
+  .rbar .t { font: 600 13px/1 var(--small); color: var(--navy); min-width: 112px; text-align: center; }
+  .rmsg { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 40px); padding: 16px 26px; border-radius: 22px; font: 600 15px/1.35 var(--text); color: var(--navy); text-align: center; z-index: 3; }
+  /* R16: Share (a link anyone can open) and the staff view (staff only) */
+  .wside { position: fixed; right: 16px; top: 74px; width: min(380px, calc(100% - 32px)); max-height: calc(100% - 180px); overflow: auto; padding: 14px 16px; border-radius: 22px; z-index: 4; color: var(--navy); font: 500 13px/1.4 var(--text); }
+  .wside[hidden] { display: none; }
+  .wside h3 { margin: 0 0 8px; font: 700 13px/1.2 var(--text); }
+  .wside .row { display: flex; gap: 8px; align-items: center; } .wside input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(16,42,78,.18); font: 500 12.5px/1 var(--small); color: var(--navy); background: #fff; }
+  .wside small { display: block; margin-top: 8px; color: var(--muted); }
+  .wside section { padding: 10px 0; border-top: 1px solid rgba(16,42,78,.12); } .wside section:first-of-type { border-top: 0; }
+  .wside dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 6px 0 0; } .wside dt { color: var(--muted); } .wside dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .wside .sig { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,170,40,.16); } .wside .sig b { display: block; }
+  .wtop .wbtn { height: 28px; padding: 0 12px; border-radius: 999px; font: 700 12px/1 var(--text); color: var(--navy); background: #fff; }
+  .wnote { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 12px; border-radius: 12px; font: 500 12px/1.3 var(--text); color: var(--navy); z-index: 3; max-width: calc(100% - 32px); }
+  .wnote[hidden] { display: none; }
+  @media (max-width: 700px) {
+    .wtop { left: 10px; top: 10px; max-width: calc(100% - 76px); border-radius: 20px; gap: 6px; padding: 8px 10px; }
+    .rbar { bottom: max(12px, env(safe-area-inset-bottom)); gap: 8px; padding: 8px 10px; border-radius: 22px; flex-wrap: wrap; justify-content: center; }
+    .rbar input[type=range] { flex-basis: 100%; order: -1; }
+    .rbar .t { min-width: 0; }
+    .wtop button, .rbar .sp button { height: 32px; }
+    #stage.n2 { grid-template-columns: 1fr; grid-auto-rows: auto; padding: 96px 8px 130px; align-content: center; }
+    .wside { top: auto; bottom: 120px; right: 8px; width: calc(100% - 16px); max-height: 50%; }
+    .wnote { bottom: 124px; }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    #stage.n2 { padding: 58px 8px 64px; }
+    .wtop { top: 8px; } .rbar { bottom: 8px; padding: 6px 12px; }
+    .wside { top: 56px; max-height: calc(100% - 120px); }
+    .wnote { bottom: 58px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="wtop glass"><b id="title">Replay</b><span class="rounds" id="rounds"></span><button id="sbs" hidden disabled>Side by side</button><button class="wbtn" id="share" hidden>Share</button><button class="wbtn" id="staff" hidden>Staff view</button></div>
+<div class="rmsg glass" id="msg" role="status">Loading the replay…</div>
+<div class="wnote glass" id="note" hidden></div>
+<div class="wside glass" id="sharebox" hidden><h3>Share this replay</h3><div class="row"><input id="link" readonly aria-label="Replay link"><button class="btn sm gold" id="copy">Copy</button></div><small id="sharenote" role="status">Anyone with the link can watch it, signed in or not. A shared replay is kept.</small></div>
+<div class="wside glass" id="staffbox" hidden></div>
+<div class="rbar glass">
+  <button class="btn sm gold" id="pp">Play</button>
+  <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Replay time">
+  <span class="t" id="time">0:00 / 0:00</span>
+  <span class="sp" id="speed"><button data-s="0.25">0.25x</button><button data-s="0.5">0.5x</button><button class="on" data-s="1">1x</button><button data-s="2">2x</button></span>
+</div>
+<script src="/deploy-config.js"></script>
+<script type="module" src="i18n.js"></script><!-- R55: French / English, the same choice as the menu -->
+<script type="module">
+// ?m=<base64 of JSON>: { title, rounds: [ { views: [ { name, src, me, team } ] } ] }. src is a saved run id or "ghost:N".
+// R16 (server replays): ?match=<id> (Watch in Career; staff from a report) or ?share=<code> (a shared link, signed out
+// too): this page asks the lobby (api.js), the views get only seed, mode, frames and cape (command 'run', src "srv:N").
+import { api } from './api.js';
+import { viewerData, staffRows, replayError, replayCode, MATCH_ID } from './server-replay.js';
+const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+const fmt = t => { const ticks = Math.max(0, Math.round((Number(t) || 0) * 10)); return Math.floor(ticks / 600) + ':' + String(Math.floor(ticks / 10) % 60).padStart(2, '0') + '.' + (ticks % 10); };
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = null, server = null;   // server: { play: [{seed, blitz, frames, back, meters}], runs, matchId, staff, me, canShare }
+function stop(message) { $('#msg').style.display = ''; $('#msg').textContent = message; $('#pp').disabled = $('#seek').disabled = true; $('.rbar').style.display = 'none'; window.__watch = { state: 'error', message }; throw new Error('replay: ' + message); }
+async function fromServer() {
+  const matchId = q.get('match'), share = q.has('share') ? replayCode(q.get('share')) : null;
+  if (q.has('share') && !share) stop('This replay link is not valid, or the replay was removed.');
+  if (matchId !== null && !MATCH_ID.test(matchId)) stop('This replay could not be found.');
+  let me = null; try { me = await api.me(); } catch (e) { me = null; }   // signed out: a shared link still plays
+  let runs, match = null;
+  try {
+    if (share) { const r = await api.sharedReplay(share); runs = r.runs; match = r.match; }
+    else runs = await api.matchReplays(matchId);
+  } catch (e) { stop(replayError(e, { share: !!share })); }
+  const v = viewerData(runs, { me: me?.id || '' });
+  if (v.empty) stop(replayError({ status: 410 }));
+  const staff = !share && !!me && (['moderator', 'admin'].includes(me.role) || me.canBan === true);   // the lobby's word: role, or canBan (the same check that lets /replays answer staff)
+  const mine = !!me && v.players.some(p => p.id === me.id);
+  server = { play: v.play, runs, matchId: share ? match?.id : matchId, share, staff, me, canShare: !share && mine, outdated: v.outdated };
+  return { title: v.title, rounds: v.rounds.map(r => ({ number: r.number, views: r.views })) };
+}
+if (q.has('match') || q.has('share')) data = await fromServer().catch(e => { if (!/^replay: /.test(e.message)) stop('This replay could not load. Close it and try again.'); return null; });
+else { try { data = JSON.parse(decodeURIComponent(escape(atob(q.get('m') || '')))); } catch (e) { data = null; } }
+if (!data || !Array.isArray(data.rounds) || !data.rounds.length || data.rounds.some(r => !Array.isArray(r?.views) || !r.views.length || r.views.length > 4 || r.views.some(v => !v || typeof v.src !== 'string'))) { if (!window.__watch) { try { stop('This replay could not be found.'); } catch (e) { } } await new Promise(() => { }); }   // R16: a message, no page error; nothing more runs
+let cur = 0, sbs = false, views = [], playing = false, seeking = false, speed = 1;
+let waiting = true, failed = false, resume = true, loadTimer = 0;
+$('#title').textContent = data.title || 'Replay';
+const shown = () => { const r = data.rounds[cur], mine = r.views.filter(v => v.me); return sbs ? r.views : (mine.length ? mine : r.views).slice(0, 1); };
+function tabs() {
+  $('#rounds').innerHTML = data.rounds.length > 1 ? data.rounds.map((r, k) => `<button class="${k === cur ? 'on' : ''}" data-r="${k}">Round ${Number(r.number) || k + 1}</button>`).join('') : '';
+  const can = data.rounds[cur].views.length > 1; if (!can) sbs = false;
+  $('#sbs').hidden = !can; $('#sbs').disabled = !can; $('#sbs').classList.toggle('on', sbs && can);
+}
+function build() {
+  tabs(); playing = false; seeking = false; failed = false; resume = true; $('#pp').textContent = 'Play';
+  $('#seek').value = 0; $('#seek').max = 1; $('#time').textContent = '0:00 / 0:00';
+  const list = shown(), st = $('#stage');
+  st.className = list.length >= 3 ? 'n4' : list.length === 2 ? 'n2' : '';
+  st.innerHTML = list.map((v, k) => `<div class="cell"><iframe src="replay.html?embed=1&view=${k}&src=${encodeURIComponent(v.src)}${q.has('mute') || k > 0 ? '&mute' : ''}${q.has('pump') ? '&pump' : ''}" allow="autoplay"></iframe>${list.length > 1 ? `<span class="tag">${esc(v.name)}${Number.isInteger(v.team) && data.rounds[cur].views.length > 2 ? `<small>Team ${v.team + 1}</small>` : ''}</span>` : ''}</div>`).join('');
+  views = list.map((v, k) => ({ v, win: st.children[k].querySelector('iframe').contentWindow, ready: false, end: 0, time: 0 }));
+  window.__watch = { state: 'loading', round: cur, views: list.map(v => ({ src: v.src, me: !!v.me })), backs: server ? server.play.map(p => p.back) : [], staff: !!server?.staff, share: !!server?.canShare };
+  waitForViews();
+}
+const cmd = (c, value) => views.forEach(x => { try { x.win.postMessage({ rs: 'cmd', cmd: c, value }, location.origin); } catch (e) { } });
+function allReady() { return views.length && views.every(x => x.ready); }
+function controls() { $('#pp').disabled = $('#seek').disabled = waiting || failed || !allReady(); }
+function fail(message) {
+  clearTimeout(loadTimer); failed = true; waiting = false; playing = false; cmd('play', false);
+  $('#msg').style.display = ''; $('#msg').textContent = message || 'This replay could not load. Try another round or close the replay.';
+  $('#pp').textContent = 'Play'; controls(); window.__watch = { ...window.__watch, state: 'error', message: $('#msg').textContent };
+}
+function waitForViews() {
+  waiting = true; controls(); $('#msg').style.display = ''; $('#msg').textContent = 'Rebuilding the track…';
+  clearTimeout(loadTimer); loadTimer = setTimeout(() => fail('This replay took too long to load. Try another round or close the replay.'), 120000);
+}
+function play(on) { if (waiting || failed || !allReady()) return; resume = playing = on; $('#pp').textContent = on ? 'Pause' : 'Play'; cmd('play', on); }
+function seek(time, shouldResume = playing) {
+  if (waiting || failed || !allReady()) return;
+  resume = shouldResume; playing = false; seeking = false;
+  views.forEach(v => { v.ready = false; v.time = Math.min(time, v.end); });
+  waitForViews(); cmd('seek', time);
+}
+addEventListener('message', e => {
+  const d = e.data; if (!d || e.origin !== location.origin) return;
+  const x = views.find(v => v.win === e.source);
+  if (d.source === 'ranked-game') { if (x) e.source.postMessage(d, location.origin); return; }   // each view's game talks to its own page
+  if (d.rs !== 'view' || !x) return;
+  if (d.kind === 'need') {   // R16: a server run: only what the game needs (no name)
+    const k = /^srv:(\d+)$/.exec(String(d.src || '')), run = k && server && server.play[+k[1]];
+    if (run) x.win.postMessage({ rs: 'cmd', cmd: 'run', value: { seed: run.seed, blitz: run.blitz, frames: run.frames, back: run.back, aura: run.aura, trail: run.trail, head: run.head, skin: run.skin, meters: run.meters } }, location.origin);
+    return;
+  }
+  if (d.kind === 'error') { fail(d.message); return; }
+  if (failed) return;
+  if (d.kind === 'info') { if (!Number.isFinite(d.end) || d.end < 0) return fail('This replay has invalid timing data.'); x.end = d.end; const end = Math.max(...views.map(v => v.end || 0)); $('#seek').max = end; }
+  if (d.kind === 'ready') { x.ready = true; if (waiting && allReady()) { clearTimeout(loadTimer); waiting = false; $('#msg').style.display = 'none'; controls(); cmd('speed', speed); play(resume); window.__watch = { ...window.__watch, state: 'ready' }; } }
+  if (d.kind === 'time') {
+    if (waiting || !Number.isFinite(d.time)) return;
+    x.time = Math.max(0, Math.min(d.time, x.end));
+    const end = Math.max(...views.map(v => v.end || 0)), time = Math.max(...views.map(v => v.time || 0));
+    if (!seeking) { $('#seek').value = time; $('#time').textContent = fmt(time) + ' / ' + fmt(end); }
+    if (window.__watch) { window.__watch.time = time; window.__watch.playing = playing; }
+    if (!views.some(v => v.time < v.end - .05)) { playing = false; $('#pp').textContent = 'Replay'; }
+  }
+});
+$('#pp').onclick = () => {
+  if (waiting || failed || !allReady()) return;
+  if (!playing && +$('#seek').value >= (+$('#seek').max) - .05) return seek(0, true);
+  play(!playing);
+};
+$('#seek').oninput = () => { if (waiting || failed) return; seeking = true; $('#time').textContent = fmt(+$('#seek').value) + ' / ' + fmt(+$('#seek').max); };
+$('#seek').onchange = () => seek(+$('#seek').value);
+$('#speed').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; speed = +b.dataset.s; $('#speed').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cmd('speed', speed); };
+$('#rounds').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; cur = +b.dataset.r; build(); };
+$('#sbs').onclick = () => { if ($('#sbs').disabled) return; sbs = !sbs; build(); };
+// ---- R16: Share and the staff view (server replays only)
+function side(id) { for (const b of ['sharebox', 'staffbox']) $('#' + b).hidden = b !== id || !$('#' + b).hidden; $('#share').classList.toggle('on', !$('#sharebox').hidden); $('#staff').classList.toggle('on', !$('#staffbox').hidden); }
+if (server?.canShare) {
+  $('#share').hidden = false;
+  $('#share').onclick = async () => {
+    side('sharebox'); if ($('#sharebox').hidden || $('#link').value) return;
+    $('#sharenote').textContent = 'Making the link…';
+    try { const r = await api.replayShare(server.matchId); const u = new URL('/', location.origin); u.searchParams.set('replay', r.replayId); $('#link').value = u.href; $('#sharenote').textContent = 'Anyone with the link can watch it, signed in or not. A shared replay is kept.'; window.__watch.shared = r.replayId; }
+    catch (e) { $('#sharenote').textContent = e.status === 410 ? replayError(e) : e.message; }
+  };
+  $('#copy').onclick = async () => { const v = $('#link').value; if (!v) return; try { await navigator.clipboard.writeText(v); $('#sharenote').textContent = 'Link copied.'; } catch { $('#link').select(); $('#sharenote').textContent = 'Select the link to copy it.'; } };
+}
+if (server?.staff) {   // the anticheat's numbers and flags: staff only (never drawn for a player)
+  const rows = staffRows(server.runs), n = v => v === null ? '–' : (Math.round(v * 100) / 100).toLocaleString();
+  const flags = rows.reduce((k, r) => k + r.flags.length + r.signals.length, 0);
+  $('#staffbox').innerHTML = `<h3>Staff view · ${flags ? flags + ' review signal' + (flags > 1 ? 's' : '') : 'no review signals'}</h3><small style="margin:0 0 6px">Review signals are not automatic cheating verdicts.</small>` + rows.map(r => `<section data-staff-run><b>Round ${r.round} · ${esc(r.name)}</b><dl><dt>Result</dt><dd>${n(r.meters)} m${r.reason ? ' · ' + esc(r.reason) : ''}</dd><dt>Run time</dt><dd>${n(r.duration)} s</dd><dt>Inputs · lane changes</dt><dd>${n(r.inputs)} · ${n(r.laneChanges)}</dd><dt>Speed avg · peak (m/s)</dt><dd>${n(r.averageSpeed)} · ${n(r.peakSpeed)}</dd><dt>Samples</dt><dd>${r.frames}</dd></dl>${r.flags.map(f => `<p class="sig" data-staff-flag><b>${esc(f.code)}</b>${f.count} time${f.count > 1 ? 's' : ''} (server)</p>`).join('')}${r.signals.map(f => `<p class="sig" data-staff-flag><b>${esc(f.code)}</b>${esc(f.detail)}</p>`).join('')}</section>`).join('');
+  $('#staff').hidden = false; $('#staff').onclick = () => side('staffbox');
+}
+if (server?.outdated) { $('#note').hidden = false; $('#note').textContent = 'Recorded on an older game version. Trains and coins may not match the original run.'; }
+// both runs side by side by default for a server replay on a computer screen (the old page's "both"); one view on a
+// phone or tablet (two copies of the game are heavy there), with "Side by side" one tap away
+sbs = (q.has('sbs') || (server && innerWidth > 700 && !matchMedia('(pointer: coarse)').matches)) && data.rounds[0].views.length > 1;
+build();
+</script>
+</body>
+</html>

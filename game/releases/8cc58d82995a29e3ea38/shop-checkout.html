@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/deploy-config.js"></script><script src="/theme-init.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reverse Surfers Shop · PayPal</title><link rel="stylesheet" href="/support-checkout.css"></head>
+<body><nav><a href="/?view=shop">← Back to the Shop</a></nav><main>
+<header><p id="sandbox" hidden>Sandbox test · No real money</p><h1 id="title">Shop checkout</h1></header>
+<div class="checkout-grid"><aside class="summary"><div class="reward"><p id="account">Loading…</p></div></aside>
+<section class="payment" aria-label="Shop checkout"><p class="minimum" id="price"></p>
+<button id="continue" disabled>Continue to payment →</button><p id="status" role="status">Checking payment availability…</p><button id="check" hidden>Check payment</button><section id="methods" hidden><div id="paypal-buttons"></div><div class="wallets"><div id="applepay" hidden></div><div id="googlepay" hidden></div></div></section><p class="small method-note">Secure checkout by PayPal. One-time payment.</p></section></div>
+<section id="confirmation" hidden aria-live="polite"><h2>Payment confirmed</h2><p id="confirmation-item"></p><p>It's yours. Wear it from <b>Look</b> next to Skins.</p><a class="return-button" href="/?view=shop">Back to Reverse Surfers</a></section></main>
+<script type="module">
+                                                                                                                 
+                                                                                           
+import {mountWallets} from './support-wallets.js';
+const el=id=>document.getElementById(id),status=el('status');
+let config,shop,player,item,buttons,request,order,storeKey,busy=false,done=false,sdkReady,attempted=false,recovering=false;
+function message(text,error=false){status.textContent=text;status.className=error?'error':'';}
+let RS_MARK='capes-20261113';   /* 19 Nov 2026: the lobby's current shop mark is followed (below); with the old mark the lobby sends an empty catalogue and this page stayed on Loading */
+async function api(path,body){const response=await fetch((window.RS_URL||(p=>p))('/api'+path),{credentials:'include',headers:{'Content-Type':'application/json','X-Ranked-Release':'site-storm-20261117','X-Ranked-Shop':RS_MARK},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});let data;try{data=await response.json();}catch{throw Error('Payment service unavailable. Check payment status before retrying.');}if(!response.ok)throw Error(data.error||'Payment request failed');if(!body&&data&&data.catalogChanged===true&&typeof data.rotation==='string'&&/^[a-z0-9-]{1,40}$/.test(data.rotation)&&data.rotation!==RS_MARK){RS_MARK=data.rotation;return api(path);}return data;}
+function save(){if(!attempted&&!order)return;try{localStorage.setItem(storeKey,JSON.stringify({request,order,attempted:true}));}catch{}}
+function start(){if(busy||done)return false;busy=true;return true;}
+function loadingFailed(){busy=false;el('methods').hidden=true;el('check').hidden=true;const failed=buttons;buttons=null;try{Promise.resolve(failed?.close?.()).catch(()=>{});}catch{}el('paypal-buttons').replaceChildren();request=null;el('continue').hidden=false;el('continue').disabled=false;el('continue').textContent='Retry payment options';message('Couldn’t load PayPal. No payment was started. Try again, or allow PayPal in your browser’s content blocker.',true);}
+function uncertain(){if(done)return;if(!attempted&&!order){loadingFailed();return;}busy=false;el('methods').hidden=true;el('check').hidden=!request;message('Payment status is not confirmed. Don’t pay again—use Check payment below, or contact support@reversesurfers.local.',true);}
+function cancel(){if(done)return;busy=false;if(order){el('methods').hidden=true;el('check').hidden=false;message('Checkout closed. Check this payment before starting another.');}else message('Checkout closed. Choose a payment method when ready.');}
+function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;const timer=setTimeout(()=>fail(),20000);function fail(){clearTimeout(timer);script.onload=script.onerror=null;script.remove();reject(Error('Unable to load payment method.'));}script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=fail;document.head.append(script);});}
+function loadSdk(){if(window.paypal?.Buttons)return Promise.resolve();if(!sdkReady){const components=['buttons',...(config.applePay?['applepay']:[]),...(config.googlePay?['googlepay']:[])];sdkReady=loadScript('https://www.paypal.com/sdk/js?'+new URLSearchParams({'client-id':config.clientId,components:components.join(','),currency:'USD',intent:'capture','disable-funding':'paylater'})).catch(e=>{sdkReady=null;throw e;});}return sdkReady;}
+async function createOrder(){if(order)return order;attempted=true;save();order=await api('/shop/orders',{item:item.id,provider:'paypal',requestId:request.requestId});save();return order;}
+async function capture(paypalId){if(!order||paypalId!==order.paypalId)throw Error('Payment request mismatch.');message('Verifying your payment…');const result=await api('/support/paypal/orders/'+order.id+'/capture',{});await presentResult(result);return result;}
+function confirmed(){done=true;el('methods').hidden=true;el('check').hidden=true;el('continue').hidden=true;try{localStorage.removeItem(storeKey);}catch{}document.querySelector('.checkout-grid').hidden=true;el('confirmation-item').textContent=item.name;el('confirmation').hidden=false;fetch((window.RS_URL||(p=>p))('/api/shop/inventory'),{credentials:'include'}).catch(()=>{});}
+async function presentResult(result){
+  order={...order,...result};save();busy=false;
+  if(result.status==='paid'){confirmed();return result;}
+  if(result.status==='refunded'){done=true;el('methods').hidden=true;el('check').hidden=true;message('This payment was refunded.');throw Error('Refunded payment.');}
+  el('methods').hidden=true;el('check').hidden=false;
+  if(result.providerStatus==='UNAVAILABLE'){el('check').hidden=true;message(result.message,true);return;}
+  if(['CREATED','SAVED','APPROVED','PAYER_ACTION_REQUIRED'].includes(result.providerStatus)){await renderMethods();message(result.providerStatus==='APPROVED'?'PayPal approval is saved. Complete this same checkout below.':'No completed payment found. Resume this same checkout below.');return;}
+  if(result.providerStatus==='VOIDED'){message('PayPal closed this checkout. No completed payment was found. You can start a new checkout.');request=null;order=null;attempted=false;try{localStorage.removeItem(storeKey)}catch{}el('check').hidden=true;el('continue').hidden=false;el('continue').disabled=false;return;}
+  message('PayPal is still processing this payment. Check again shortly. Don’t pay again.');
+}
+async function renderMethods(){
+                                                                                    
+  const previous=buttons;buttons=null;
+  try{await previous?.close?.();}catch{}
+  el('paypal-buttons').replaceChildren();
+  for(const id of ['applepay','googlepay']){el(id).replaceChildren();el(id).hidden=true;}
+  await loadSdk();el('methods').hidden=false;message('Loading payment options…');
+  if(!buttons){
+    buttons=window.paypal.Buttons({onClick:(_d,actions)=>start()?actions.resolve():actions.reject(),createOrder:async()=>(await createOrder()).paypalId,onApprove:async data=>{try{await capture(data.orderID);}catch(e){if(!done){uncertain();message(e.message||'Could not confirm payment. Use Check payment.',true);}}},onCancel:cancel,onError:recoverPayment,style:{layout:'vertical',shape:'rect',label:'paypal',height:44}});
+    const rendering=buttons;try{await rendering.render('#paypal-buttons');}catch(e){try{await rendering.close?.();}catch{}if(buttons===rendering)buttons=null;throw e;}
+    await mountWallets({paypal:window.paypal,config,amount:()=>(item.cents/100).toFixed(2),createOrder,capture,start,cancel,uncertain,loadScript,containers:{apple:el('applepay'),google:el('googlepay')}});
+  }
+  el('methods').hidden=false;el('continue').hidden=true;el('check').hidden=true;message('Choose your payment method below.');
+}
+async function recoverPayment(){
+  if(done||recovering)return;
+  uncertain();
+  if(!order)return;
+  recovering=true;
+                                                                                  
+  busy=true;el('check').disabled=true;message('PayPal could not finish. Checking this payment…');
+  try{
+    const result=await api('/support/paypal/orders/'+order.id+'/refresh',{});
+    order={...order,...result};save();
+    if(result.status==='paid'){confirmed();return;}
+    message('PayPal did not confirm a completed payment. Select Check payment to safely retry the same checkout. Reference: '+order.id,true);
+  }catch{
+    message('Could not verify this payment. Don’t pay again yet. Select Check payment, or contact support@reversesurfers.local. Reference: '+order.id,true);
+  }finally{recovering=false;busy=false;el('check').disabled=false;}
+}
+el('check').onclick=async()=>{if(busy||done)return;busy=true;el('check').disabled=true;try{const existing=await createOrder();await presentResult(await api('/support/paypal/orders/'+existing.id+'/refresh',{}));}catch(e){if(!done){busy=false;el('methods').hidden=true;el('check').hidden=false;message(e.message||'Could not check payment. Please retry.',true);}}finally{busy=false;el('check').disabled=false;}};
+el('continue').onclick=async()=>{if(busy)return;busy=true;el('continue').disabled=true;try{if(!request)request={requestId:crypto.randomUUID()};save();await renderMethods();}catch{uncertain();}finally{busy=false;}};
+try{
+  [config,shop,player]=await Promise.all([api('/support/paypal/config'),api('/shop/config'),api('/me')]);
+  if(!player?.id)throw Error('Sign in to Reverse Surfers first, then reopen this checkout.');
+  item=[...shop.items,...(shop.retiredItems||[])].find(i=>i.id===new URLSearchParams(location.search).get('item'));
+  if(!item)throw Error('Choose an item in the Shop first.');
+  el('title').textContent=item.name;el('account').textContent=item.name+' for '+player.name;el('price').textContent='$'+(item.cents/100).toFixed(2)+' · One-time payment';
+  if(!config.enabled)throw Error('PayPal checkout is not open yet.');
+  el('sandbox').hidden=config.environment!=='sandbox';storeKey='rs-shop-paypal:'+config.environment+':'+player.id+':'+item.id;
+  let saved;try{saved=JSON.parse(localStorage.getItem(storeKey)||'null');}catch{}
+  if(saved?.request?.requestId){request=saved.request;order=saved.order||null;attempted=true;
+    if(order){try{const fresh=await api('/support/paypal/orders/'+order.id);order={...order,...fresh};save();}catch{el('check').hidden=false;el('continue').hidden=true;throw Error('Could not check your saved payment. Use Check payment below; don’t pay again yet. Reference: '+order.id);}}
+    if(order?.status==='paid')confirmed();else{el('check').hidden=false;message('An unfinished checkout was found. Check its status before paying again.');}
+    el('continue').hidden=true;
+  }else{if(item.retired)throw Error('This item has rotated out of the Shop. Your owned items are unchanged.');message(config.environment==='sandbox'?'Sandbox test—no real money.':'Secure payment through PayPal.');el('continue').disabled=false;}
+}catch(e){message(e.message,true);}
+
+</script></body></html>

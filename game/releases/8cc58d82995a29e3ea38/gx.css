@@ -1,0 +1,286 @@
+/* The real site's match screens (match found, round result, match result) and in-game top-left scores, copied from
+   reversesurfers.local: /assets/shop-v1/rs-shop.css ("Match + rank-up screens, liquid glass"), the mode vote from index.html,
+   and .run-hud from /assets/game-BNQIR2M3.css (2026-11-12). Light theme. The only changes: the site draws a live 3D
+   avatar in .gx-stage, here it is a picture of the runner wearing the look (img.gx-char), and the top-left scores sit
+   on the menu's glass bubbles (owner: "the same bubble ui behind it"). */
+.gx-overlay{--you:#1a8fe0;--opp:#e5484d;--win:#c27c00;--loss:#e5484d;--ink:#0d1d2c;--soft:#4d6578;
+  position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:clamp(10px,2.5vh,24px) 16px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;color:var(--ink);
+  font-family:Nunito,Arial,sans-serif;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(214,238,250,.30)),rgba(214,236,248,.20);
+  -webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);animation:gx-fade .3s ease-out}
+.gx-sheet{width:min(960px,100%);display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,20px)}
+.gx-head{text-align:center;display:flex;flex-direction:column;gap:6px}
+.gx-sub{font-size:13px;font-weight:800;color:var(--soft)}
+.gx-title{margin:0;font-size:clamp(36px,6vw,60px);font-weight:900;letter-spacing:-.02em;line-height:1}
+.gx-outcome{animation:gx-pop .55s cubic-bezier(.2,1.3,.4,1) both}
+.gx-outcome.big{font-size:clamp(48px,8vw,84px)}
+.is-win .gx-outcome{color:var(--you)}.is-loss .gx-outcome{color:var(--loss)}
+.gx-duel{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.gx-player{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;animation:gx-in-l .55s cubic-bezier(.2,.9,.25,1.1) both}
+.gx-right{animation-name:gx-in-r}
+.gx-stage{height:min(360px,38vh);aspect-ratio:3/4;max-width:100%;position:relative}
+.gx-stage::after{content:"";position:absolute;left:14%;right:14%;bottom:5%;height:8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(13,29,44,.22),transparent)}
+.gx-char{display:block;width:100%;height:100%;transition:filter .4s}
+img.gx-char{object-fit:contain}
+.gx-char.dim{filter:grayscale(.85) brightness(.85)}
+.gx-name{font-size:22px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-left .gx-name{color:var(--you)}.gx-right .gx-name{color:var(--opp)}
+.gx-player.is-dim .gx-name{opacity:.65}
+.gx-rank{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--soft)}
+.gx-rank img{width:22px;height:22px;object-fit:contain}
+.gx-ready{margin-top:2px;font-size:12px;font-weight:900;padding:5px 14px;border-radius:999px;background:rgba(13,29,44,.08);color:var(--soft)}
+.gx-ready.on{background:#34c759;color:#fff}
+.gx-vs{font-size:clamp(28px,4.5vw,44px);font-weight:900;font-style:italic;opacity:.85;animation:gx-pop .45s .2s cubic-bezier(.2,1.4,.4,1) both}
+.gx-score{display:flex;flex-direction:column;align-items:center;gap:8px}
+.gx-score b{font-size:clamp(44px,7vw,68px);font-weight:900;line-height:1;display:flex;gap:10px;font-variant-numeric:tabular-nums}
+.gx-score i{font-style:normal;color:var(--soft)}
+.gx-dots{list-style:none;margin:0;padding:0;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:160px}
+.gx-dots li{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(13,29,44,.25)}
+.gx-dots li.w{background:var(--you);box-shadow:none}.gx-dots li.l{background:var(--opp);box-shadow:none}
+.gx-dist{font-size:20px;font-weight:900;color:var(--soft);font-variant-numeric:tabular-nums}
+.gx-dist.best{color:var(--ink)}
+.gx-foot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:60px}
+.gx-wait{font-size:15px;font-weight:800;color:var(--soft)}
+.gx-count{font-size:56px;font-weight:900;line-height:1;color:var(--ink);animation:gx-pop .35s cubic-bezier(.2,1.4,.4,1)}
+.gx-count.small{font-size:32px;min-width:28px;text-align:center}
+.gx-count.go{color:#34c759}
+.gx-accept-time{display:flex;flex-direction:column;gap:6px;min-width:160px;font-size:13px;font-weight:800;color:var(--soft)}
+.gx-accept-time i{display:block;height:6px;border-radius:99px;background:rgba(13,29,44,.12);overflow:hidden}
+.gx-accept-time b{display:block;height:100%;border-radius:inherit;background:#34c759;transition:width .1s linear}
+.gx-btn{min-height:46px;min-width:130px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.6);font:inherit;font-size:15px;font-weight:900;cursor:pointer;color:var(--ink);
+  background:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(8,36,64,.14);transition:transform .18s cubic-bezier(.2,.9,.25,1.15)}
+.gx-btn:hover{transform:translateY(-1px)}.gx-btn:active{transform:scale(.97)}
+.gx-btn:focus-visible{outline:2px solid var(--rs-focus,#1a8fe0);outline-offset:3px}
+.gx-btn[disabled]{opacity:.6;cursor:default}
+.gx-btn.gx-primary{background:linear-gradient(180deg,#ffe680,#ffcf33 55%,#ffb800)!important;color:#3b2600!important;border-color:rgba(255,246,200,.9)!important;min-width:180px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 6px rgba(180,110,0,.25),0 10px 24px rgba(255,170,0,.35)!important}
+.gx-btn.gx-quiet{background:transparent!important;border-color:transparent!important;box-shadow:none!important;min-width:0;color:var(--soft)}
+.gx-elo{width:min(540px,100%);display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(8,36,64,.12)}
+.gx-elo>img{width:48px;height:48px;object-fit:contain}
+.gx-elo-main{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.gx-elo-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gx-elo-row strong{font-size:16px;font-weight:900}
+.gx-delta{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.gx-delta.up{color:#28a745}.gx-delta.down{color:var(--loss)}
+.gx-bar{height:8px;border-radius:99px;background:rgba(13,29,44,.1);overflow:hidden}
+.gx-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1a8fe0,#5cc1ff);transition:width .3s}
+.gx-elo small{font-size:12px;font-weight:800;color:var(--soft)}
+@keyframes gx-fade{from{opacity:0}}
+@keyframes gx-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes gx-in-l{from{opacity:0;transform:translateX(-50px)}}
+@keyframes gx-in-r{from{opacity:0;transform:translateX(50px)}}
+@media (max-width:640px){.gx-stage{height:min(240px,30vh)}.gx-name{font-size:16px}.gx-rank{font-size:11px}.gx-duel{gap:4px}.gx-foot .gx-btn{flex:1;min-width:0}}
+@media (prefers-reduced-motion:reduce){.gx-overlay,.gx-player,.gx-vs,.gx-outcome,.gx-count{animation:none!important}}
+.gx-bubble{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:max-content;max-width:min(240px,42vw);padding:9px 15px;font-size:15px;font-weight:800;line-height:1.25;text-align:center;
+  border-radius:20px 20px 20px 6px;background:#fff;color:#0d1d2c;box-shadow:0 10px 24px rgba(8,36,64,.18);animation:gx-bubble .35s cubic-bezier(.2,1.3,.4,1) both;overflow-wrap:anywhere;z-index:2}
+.gx-left .gx-bubble{background:var(--you);color:#fff;border-radius:20px 20px 6px 20px}
+@keyframes gx-bubble{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.8)}}
+.gx-chatbar{display:flex;align-items:center;gap:4px;width:min(520px,100%);padding:5px;border-radius:999px;background:rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(8,36,64,.12)}
+.gx-chatbar input{flex:1;min-width:0;height:36px;margin:0!important;line-height:36px;align-self:center;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;
+  font:inherit;font-size:15px;font-weight:700;color:var(--ink)!important;padding:0 6px!important}
+.gx-chatbar input::placeholder{color:var(--soft)}
+.gx-send{flex:none;margin:0;padding:0;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--you);color:#fff;animation:gx-pop .2s ease-out}
+.gx-quicks{display:flex;gap:2px;padding-right:4px}
+.gx-quick{border:0;border-radius:999px;height:32px;padding:0 10px;line-height:32px;margin:0;font:inherit;font-size:13px;font-weight:900;cursor:pointer;color:var(--soft);background:transparent}
+.gx-quick:hover{background:rgba(13,29,44,.07);color:var(--ink)}
+.gx-overlay::-webkit-scrollbar{display:none}
+.gx-stage{height:clamp(150px,min(36vh,28vw),360px)}
+.gx-title{font-size:clamp(28px,min(6vw,7vh),60px)}
+.gx-outcome.big{font-size:clamp(36px,min(8vw,9vh),84px)}
+.gx-score b{font-size:clamp(34px,min(7vw,8vh),68px)}
+@media (max-height:720px){.gx-sheet{gap:8px}.gx-head{gap:2px}.gx-foot{min-height:48px}.gx-btn{min-height:40px}.gx-elo{padding:10px 14px}}
+@media (max-width:760px){.gx-name{font-size:16px}.gx-rank{font-size:11px}.gx-dist{font-size:16px}.gx-vs{font-size:26px}.gx-duel{gap:4px}.gx-foot .gx-btn{min-width:0;flex:1 1 auto;padding:0 14px}}
+@media (max-width:520px){.gx-bubble{font-size:13px;padding:7px 11px}.gx-quick:nth-child(n+3){display:none}}
+/* opponent hidden until you accept */
+.gx-char.mystery{filter:brightness(0) opacity(.28)}
+.gx-mystery{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(48px,7vw,84px);font-weight:900;line-height:1;color:var(--soft);pointer-events:none}
+.is-hidden .gx-name{color:var(--soft)!important;letter-spacing:.1em}
+.is-hidden .gx-rank img{opacity:.6}
+/* the mode vote (site index.html) */
+.rs-vote{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px auto 10px;width:100%}
+.rs-vote-k{font:900 11px Nunito,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.rs-vote-row{display:flex;gap:8px}.rs-vote-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:110px;padding:9px 18px;border-radius:999px;border:1px solid rgba(13,29,44,.14);background:rgba(255,255,255,.75);color:#0d1d2c;font:900 15px Nunito,Arial,sans-serif;cursor:pointer;transition:transform .12s}
+.rs-vote-b:hover{transform:translateY(-1px)}.rs-vote-b.on.normal{background:#0d1d2c;color:#fff;border-color:#0d1d2c}
+.rs-vote-b.on.blitz{background:linear-gradient(#ffe680,#ffcf33 55%,#ffb800);color:#3b2600;border-color:rgba(255,246,200,.9);box-shadow:inset 0 1px rgba(255,255,255,.85),0 8px 20px rgba(255,170,0,.3)}
+.rs-vote-b[disabled]{opacity:.55;cursor:default;transform:none}
+/* 2v2 (not on the site yet): two runners a side, same look */
+.gx-team{display:flex;justify-content:center;gap:4px;min-width:0}.gx-team .gx-stage{height:clamp(120px,min(28vh,18vw),260px)}.gx-team .gx-name{font-size:18px}
+
+/* ---------- in game, top left: the site's .run-hud (your name and meters, then the opponent's), on glass bubbles ---------- */
+.run-hud{position:absolute;z-index:5;top:16px;left:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;font-family:Nunito,Arial,sans-serif;color:#0d1d2c;font-size:15px;font-weight:800}
+.run-hud[hidden]{display:none}
+.run-hud-score{display:flex;align-items:center;gap:14px;height:34px;min-width:190px;max-width:260px;padding:0 16px;border-radius:999px;
+  background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 26px -14px rgba(20,70,160,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.run-hud-name{flex:1;min-width:0;overflow:hidden}
+.run-hud-name .player-name{display:inline-flex;align-items:center;gap:.28em;max-width:100%;vertical-align:middle;line-height:1.25}
+.run-hud-name .player-name>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.run-hud-score strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:900}
+.run-hud-score small{font-size:11px}
+.run-hud .own-score .run-hud-name{color:#1a8fe0}
+.run-hud .opponent-score{height:30px;min-width:170px;font-size:13px}.run-hud .opponent-score .run-hud-name{color:#e5484d}
+.run-hud .is-out{opacity:.55}
+@media(max-width:600px){.run-hud{top:12px;left:12px;font-size:13px}.run-hud-score{min-width:160px;height:30px}.run-hud .opponent-score{font-size:12px;height:27px}}
+.run-hud .mate-score .run-hud-name{color:#1a8fe0}
+.gx-overlay .waitpill,#hud .waitpill{font-family:Nunito,Arial,sans-serif}
+/* the mode wheel when the votes differ */
+.rs-wheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:320;display:grid;justify-items:center;gap:8px;padding:18px 34px;border-radius:28px;font-family:Nunito,Arial,sans-serif;color:#0d1d2c;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6));box-shadow:0 20px 50px rgba(8,36,64,.25);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:gx-pop .3s cubic-bezier(.2,1.4,.4,1)}
+.rs-wheel span{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.65}.rs-wheel b{font-size:40px;font-weight:900;min-width:150px;text-align:center}
+.rs-wheel.done b{color:#1a8fe0;animation:gx-pop .35s cubic-bezier(.2,1.4,.4,1)}
+/* the pause panel (the site's .game-pause-layer / .game-pause-panel, glass theme): Paused, Resume, Settings, Lobby or Forfeit */
+.game-pause-layer{position:fixed;inset:0;z-index:310;display:grid;place-items:center;padding:20px;background:rgba(16,45,85,.38);font-family:Nunito,Arial,sans-serif;animation:gx-fade .25s ease-out}
+.game-pause-panel{width:min(420px,100%);padding:24px;border-radius:28px;text-align:center;color:#0d1d2c;border:1px solid rgba(255,255,255,.75);
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34)),rgba(214,236,248,.55);-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);box-shadow:0 6px 30px rgba(17,34,85,.33)}
+.game-pause-panel h2{margin:0 0 4px;font-size:34px;font-weight:900;letter-spacing:-.01em}
+.game-pause-panel .pm-sub,.game-pause-panel .pm-budget{display:block;margin:0 0 12px;font-size:13px;font-weight:800;color:#4d6578}
+.game-pause-panel .pm-budget.warn{color:#e5484d;letter-spacing:.06em}
+.game-pause-panel .pm-acts{display:grid;gap:10px;margin-top:6px}.game-pause-panel .gx-btn{width:100%;min-width:0;font-family:inherit}
+.game-pause-panel .pm-forfeit{color:#e5484d}
+.game-pause-panel .pm-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px}
+.game-pause-panel .pm-modes button{height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(13,29,44,.12);background:rgba(255,255,255,.6);font:800 12.5px/1 Nunito,Arial,sans-serif;color:#4d6578;cursor:pointer}
+.game-pause-panel .pm-modes button.on{background:#0d1d2c;color:#fff;border-color:#0d1d2c}
+.game-pause-panel.wide{width:min(860px,100%);max-height:86vh;overflow:auto;text-align:left}
+.game-pause-panel .pm-h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-bottom:14px}.game-pause-panel .pm-h h2{margin:0;text-align:center;font-size:24px}.game-pause-panel .pm-h .gx-btn{width:auto;min-width:90px}
+/* the match screens sit above the curtain (it hides the runner going back to the start behind them) and the HUD */
+#overlay{z-index:9}
+/* the pause panel above everything (the old #pause rule put it under the match screens) */
+#pause.game-pause-layer{z-index:310;background:rgba(16,45,85,.38);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- keystrokes (bottom left, like the game's own box: the four move keys, lit while held) ---------- */
+#keystrokes { position: fixed; left: 18px; bottom: 18px; z-index: 5; display: flex; gap: 18px; pointer-events: none; font: 700 13px system-ui, Arial, sans-serif; }
+#keystrokes .ks-set { display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: 34px 34px; gap: 4px; }
+#keystrokes b { display: flex; align-items: center; justify-content: center; border-radius: 3px; background: rgba(16,16,20,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); font-weight: 700; }
+#keystrokes b.on { background: rgba(255,255,255,.9); color: #111; border: 1px solid #fff; }
+/* Pause stays in the same place in every mode. Practice selection belongs inside it. */
+#pausebtn { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+#pausebtn svg { width: 18px; height: 18px; }
+#game-load-error { position: fixed; z-index: 10000; inset: auto 16px 12%; max-width: 460px; margin: auto; padding: 28px; border-radius: 24px; background: #eef7ff; color: #152b41; text-align: center; box-shadow: 0 20px 80px #00182c66; }
+#game-load-error h2 { margin: 0 0 10px; font-size: 24px; }
+#game-load-error p { margin-bottom: 20px; }
+#pausebtn.on { display: flex; align-items: center; justify-content: center; }
+body:has(#pdeath) #keystrokes { display: none; }
+.game-pause-panel .pm-modes { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0; }
+.game-pause-panel .pm-modes button { min-height: 42px; height: auto; padding: 10px; border-radius: 12px; }
+.game-pause-panel .pm-modes button:first-child { grid-column: 1 / -1; }
+.game-pause-panel button:focus-visible { outline: 3px solid #1687cc; outline-offset: 3px; }
+.game-pause-layer { animation-duration: .12s; }
+.game-pause-panel .pm-combine { display:flex; align-items:center; justify-content:center; gap:12px; margin:14px 0; }
+.pm-combine > span { font-size:25px; color:#70808c; }
+.pm-combine button { display:flex; align-items:center; gap:12px; padding:12px 18px; border:1px solid #c2cbd2; border-radius:14px; background:rgba(255,255,255,.6); color:#234259; font:800 16px Nunito,Arial,sans-serif; cursor:pointer; }
+.pm-combine button small { font-weight:600; font-size:12px; }
+.pm-combine button.on { background:#ffe193; border-color:#e0bd62; color:#342a12; }
+.pm-preview { margin:8px 0 18px; color:#456276; font-size:14px; font-weight:800; }
+#pausebtn.modes { width: auto; padding: 0 18px; border-radius: 999px; font: 800 14px/1 Nunito, Arial, sans-serif; color: #0d1d2c; }
+#pmodes { position: fixed; top: 72px; right: 18px; z-index: 12; display: grid; gap: 4px; padding: 6px; border-radius: 18px; min-width: 190px; }
+#pmodes button { height: 38px; padding: 0 14px; border-radius: 12px; text-align: left; font: 800 14px/1 Nunito, Arial, sans-serif; color: #0d1d2c; background: transparent; cursor: pointer; }
+#pmodes button:hover { background: rgba(13,29,44,.07); } #pmodes button.on { background: #0d1d2c; color: #fff; }
+
+/* the name with its badges (the site's PlayerName): one line, the badges beside the name */
+.run-hud .player-name { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.run-hud .player-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-hud .player-name svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.run-hud .run-hud-score { max-width: min(420px, calc(100vw - 130px)); }
+.run-hud .run-hud-name { overflow: visible; }
+.run-hud .player-name { max-width: 100%; }
+.run-hud .player-label { min-width: 24px; flex: 0 1 auto; }
+.run-hud .name-badges { display: inline-flex; align-items: center; flex: none; gap: 3px; }
+.run-hud .name-badges svg { flex: none; }
+.run-hud .moderator-badge { color: #168ac8; }
+.run-hud .creator-badge { color: #8a4dd2; }
+.rs-nitro { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c,#0891b2,#7c3aed); background-size: 300% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: rs-hud-nitro 4s linear infinite; }
+@keyframes rs-hud-nitro { to { background-position: 300% 0; } }
+@media(prefers-reduced-motion:reduce) { .rs-nitro { animation: none; } }
+@media(max-width:480px) { .run-hud .run-hud-score { gap: 7px; padding: 0 10px; min-width: 0; } .run-hud .name-badges { gap: 2px; } .run-hud .name-badges svg { width: 12px; height: 12px; } }
+
+/* R45 (20 Nov): the match cards' aura is a loop rendered by the game (play.js gxAuraLoop, art/aura-loops/<character>/<aura>
+   .webp) over the runner picture without an aura. .gx-aura covers the runner picture exactly: the stage is 3:4 like the
+   600x800 picture, and it takes the same growth as the picture (fable.css ".gx-stage img.gx-char": translateY(6%)
+   scale(1.3) from 50% 84%; keep the two the same). Each aura's loop is cut to its own box of the 600x800 picture, in %
+   (r45/aura-loops/boxes.json). Potato / reduced motion get the first frame (play.js / the <picture> source). */
+.gx-look{display:contents}
+.gx-aura{position:absolute;inset:0;pointer-events:none;transform:translateY(6%) scale(1.3);transform-origin:50% 84%}
+.gx-aura picture{display:contents}
+.gx-aura img{position:absolute;display:block;height:auto;max-width:none}
+.gx-aura-bat-black{left:3.333%;top:12%;width:92%}
+.gx-aura-sakura{left:22.667%;top:20%;width:53.333%}
+.gx-aura-lane-echo{left:1.333%;top:15%;width:89.333%}
+.gx-aura-step-ripple{left:2%;top:73%;width:96%}
+.is-dim .gx-aura{filter:grayscale(.85) brightness(.9);opacity:.55}
+/* R69 (owner, 21 Nov: every slot worn at once on the accept screen): the hat is its own layer (play.js gxHat,
+   art/hat-layers/fronts/<hat>.webp: the hat alone at the 600x800 framing of the runner picture, rendered by the game from
+   the card's camera; one per hat, every character has the same body). It takes the runner picture's growth (fable.css
+   ".gx-stage img.gx-char": translateY(6%) scale(1.3) from 50% 84%; keep the three the same). The trail's loop (play.js
+   gxTrailLoop) is a .gx-aura like the aura's, under it. Boxes of the two new loops: r69/pictures/boxes.json. */
+.gx-hat{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;transform:translateY(6%) scale(1.3);transform-origin:50% 84%}
+.is-dim .gx-hat{filter:grayscale(.85) brightness(.85)}
+.gx-aura-snow-globe{left:10%;top:6%;width:80%}
+.gx-aura-rail-sparks{left:2%;top:62%;width:96%}
+.gx-aura-astral{left:14.667%;top:32.5%;width:70%}   /* astral-c: the Astral loop's box (astral/menu-pictures/boxes.json) */
+/* R45 AUTO SKIP: the "Auto" box beside Skip on the countdown card (play.js autoSkip); never grows, fits beside Skip on phones */
+.gx-auto{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:14px;font-weight:700;cursor:pointer;user-select:none;min-height:40px;padding:0 4px}
+.gx-auto input{width:18px;height:18px;margin:0;accent-color:#1f6feb;cursor:pointer}
+
+/* ---------- 26 Nov (owner: "fix this its really outdated"): the pause panel family (Practice modes, Paused, Menu, Forfeit,
+   Settings) in the menu's own look: thin display title, the Practice panel's white tiles, a real switch for Blitz, the menu's
+   buttons. CSS only: no markup, class or data-pa changed. The #pause id makes these win over the older rules above and in menu.css. ---------- */
+#pause.game-pause-layer { font-family: var(--text); }
+#pause.game-pause-layer .game-pause-panel { width: min(440px, 100%); max-height: calc(100dvh - 24px); overflow: auto; padding: 30px 30px 26px; border-radius: 32px; text-align: left; color: var(--navy);
+  border: 1.5px solid rgba(255,255,255,.9); background: linear-gradient(180deg, rgba(236,244,255,.9), rgba(214,230,250,.84)); box-shadow: 0 24px 60px -24px rgba(12,35,66,.55); }
+#pause.game-pause-layer .game-pause-panel h2 { margin: 0 0 18px; font: 200 44px/1.05 var(--display); letter-spacing: -.02em; color: var(--navy); }
+#pause.game-pause-layer .game-pause-panel .pm-sub, #pause.game-pause-layer .game-pause-panel .pm-budget { display: block; margin: -10px 0 18px; font: 500 13px/1.35 var(--text); color: var(--muted); }
+#pause.game-pause-layer .game-pause-panel .pm-budget.warn { color: #c2364c; font-weight: 700; letter-spacing: .04em; }
+#pause.game-pause-layer .pm-acts { display: grid; gap: 10px; margin-top: 4px; }
+#pause.game-pause-layer .game-pause-panel .gx-btn { width: 100%; min-width: 0; min-height: 50px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px/1 var(--text); color: var(--navy);
+  background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px var(--edge), 0 8px 20px -12px rgba(20,70,160,.5); }
+#pause.game-pause-layer .game-pause-panel .gx-btn:hover { background: #fff; }
+#pause.game-pause-layer .game-pause-panel .gx-btn.gx-primary { min-height: 54px; font-size: 16px; background: linear-gradient(180deg, var(--gold1), var(--gold2)) !important; color: #2a1a00 !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 12px 26px -12px rgba(220,140,20,.6); }
+#pause.game-pause-layer .game-pause-panel .pm-forfeit { color: #c2364c; }
+/* the drills: two white tiles a row, like the menu's Practice panel; the chosen one has a navy ring and dot */
+#pause.game-pause-layer .pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+#pause.game-pause-layer .pm-modes button { position: relative; height: auto; min-height: 62px; padding: 14px 30px 14px 16px; border: 0; border-radius: 18px; text-align: left; font: 400 17px/1.2 var(--display); color: var(--navy);
+  background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 6px 18px -12px rgba(40,80,140,.35); transition: background .14s, box-shadow .14s; }
+#pause.game-pause-layer .pm-modes button:first-child { grid-column: auto; } #pause.game-pause-layer .pm-modes button:only-child { grid-column: 1 / -1; }
+#pause.game-pause-layer .pm-modes button:hover { background: rgba(255,255,255,.86); }
+#pause.game-pause-layer .pm-modes button.on { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy), 0 10px 22px -14px rgba(20,70,160,.6); }
+#pause.game-pause-layer .pm-modes button.on::after { content: ""; position: absolute; right: 13px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--navy); }
+/* Blitz: a row with a switch (the same button and data-pa; the old "+" is not shown) */
+#pause.game-pause-layer .pm-combine { display: block; margin: 0 0 4px; } #pause.game-pause-layer .pm-combine > span { display: none; }
+#pause.game-pause-layer .pm-combine button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 12px 70px 12px 4px; border: 0; border-radius: 12px; background: none; text-align: left;
+  font: 600 14px/1.2 var(--text); color: var(--navy); }
+#pause.game-pause-layer .pm-combine button small { font: 500 12px/1.2 var(--text); color: var(--muted); }
+#pause.game-pause-layer .pm-combine button::before { content: ""; position: absolute; right: 4px; top: 50%; width: 46px; height: 28px; margin-top: -14px; border-radius: 999px; background: rgba(120,150,190,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); transition: background .16s; }
+#pause.game-pause-layer .pm-combine button::after { content: ""; position: absolute; right: 25px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(12,35,66,.3); transition: right .16s var(--ease); }
+#pause.game-pause-layer .pm-combine button.on { background: none; border: 0; color: var(--navy); }
+#pause.game-pause-layer .pm-combine button.on::before { background: var(--blue); } #pause.game-pause-layer .pm-combine button.on::after { right: 7px; }
+#pause.game-pause-layer .pm-preview { margin: 8px 0 16px; font: 600 11px/1.3 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+/* Settings inside the pause panel */
+#pause.game-pause-layer .game-pause-panel.wide { width: min(860px, 100%); }
+#pause.game-pause-layer .game-pause-panel .pm-h h2 { margin: 0; font: 300 28px/1 var(--display); text-align: center; }
+#pause.game-pause-layer .game-pause-panel .pm-h .gx-btn { width: auto; min-width: 90px; min-height: 40px; }
+/* short screens (a phone held sideways): everything tighter, the two actions side by side */
+@media (max-height: 560px) {
+  #pause.game-pause-layer .game-pause-panel { padding: 18px 22px; border-radius: 24px; }
+  #pause.game-pause-layer .game-pause-panel h2 { margin-bottom: 10px; font-size: 30px; }
+  #pause.game-pause-layer .pm-modes { gap: 8px; margin-bottom: 6px; } #pause.game-pause-layer .pm-modes button { min-height: 44px; padding: 9px 28px 9px 14px; font-size: 15px; }
+  #pause.game-pause-layer .pm-combine button { padding-top: 6px; padding-bottom: 6px; } #pause.game-pause-layer .pm-preview { margin: 4px 0 10px; }
+  #pause.game-pause-layer .practice-mode-panel .pm-acts { grid-template-columns: 1fr 1fr; }
+  #pause.game-pause-layer .game-pause-panel .gx-btn, #pause.game-pause-layer .game-pause-panel .gx-btn.gx-primary { min-height: 44px; font-size: 14px; }
+}
+@media (max-width: 420px) { #pause.game-pause-layer .game-pause-panel { padding: 24px 20px 20px; } #pause.game-pause-layer .game-pause-panel h2 { font-size: 36px; } #pause.game-pause-layer .pm-modes button { font-size: 15px; padding-left: 13px; } }
+@media (max-height: 560px) {   /* short screens: the pause actions in two columns, the main one across both */
+  #pause.game-pause-layer .game-pause-panel:not(.wide) .pm-acts { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #pause.game-pause-layer .game-pause-panel:not(.practice-mode-panel) .pm-acts .gx-primary:first-child { grid-column: 1 / -1; }
+  #pause.game-pause-layer .game-pause-panel .pm-sub, #pause.game-pause-layer .game-pause-panel .pm-budget { margin: -4px 0 10px; }
+}
+#pause.game-pause-layer .game-pause-panel h2 { text-wrap: balance; }
+/* 26 Nov: the card after a crash in practice, on phones: the distance centred and the buttons as an even grid (they wrapped unevenly) */
+@media (max-width: 640px) {
+  #hud #pdeath .pd-l { justify-items: center; text-align: center; }
+  #hud #pdeath .pd-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  #hud #pdeath .pd-b .btn { width: 100%; min-width: 0; padding: 0 10px; white-space: normal; line-height: 1.15; }
+  #hud #pdeath .pd-b .btn.gold:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+/* 26 Nov: Potato turns every background blur off (menu.css), and the match screens' backdrop is see-through and relied on that
+   blur: the menu's words showed through the match-found, round and result screens. In Potato the backdrop is simply solid. */
+html.potato .gx-overlay { background: #e2f0fa !important; }

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="page-sound.js?v=wav2"></script><!-- SOUND (R10): the same master limiter for the replay game -->
+<meta charset="utf-8">
+<!-- R16: the viewer talks to nobody: the build's own Unity analytics calls (collect.analytics.unity3d.com and the like)
+     are refused here, and nothing but this site's files can be fetched (no telemetry from a replay) -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<script>
+// ?pump (for testers only): a hidden browser pane gives a page about one animation frame a second, so the game crawls
+// there. With ?pump this page drives requestAnimationFrame itself from a MessageChannel, about 60 times a second.
+// It has to be the very first script: the game keeps whatever frame clock it finds when it loads.
+if (new URLSearchParams(location.search).has('pump')) (() => {
+  const ch = new MessageChannel(); let q = [], id = 0, last = performance.now(), running = false; const pump = () => ch.port2.postMessage(0);
+  ch.port1.onmessage = () => { const now = performance.now(); if (now - last < 15.5) return pump(); last = now; const run = q; q = []; for (const [, f] of run) { try { f(now); } catch (e) { console.error(e); } } if (q.length) pump(); else running = false; };
+  window.requestAnimationFrame = f => { q.push([++id, f]); if (!running) { running = true; pump(); } return id; }; window.cancelAnimationFrame = i => { q = q.filter(x => x[0] !== i); };
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replay · Reverse Surfers</title>
+<link rel="stylesheet" href="menu.css">
+<style>
+  html, body { background: #0b1a33; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .rbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 999px; }
+  .rbar input[type=range] { flex: 1; accent-color: var(--blue); }
+  .rbar .t { font: 600 13px/1 var(--small); color: var(--navy); min-width: 112px; text-align: center; }
+  .rbar .sp button { height: 30px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 var(--text); color: var(--muted); } .rbar .sp button.on { background: #fff; color: var(--navy); }
+  .rmsg { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 16px 26px; border-radius: 22px; font: 600 15px/1.3 var(--text); color: var(--navy); text-align: center; }
+  body.embed .rbar, body.embed .rtop { display: none; } body.embed .rmsg { font-size: 12px; padding: 10px 16px; }
+  .rtop { position: fixed; left: 16px; top: 14px; padding: 10px 16px; border-radius: 999px; font: 600 13px/1 var(--text); color: var(--navy); display: flex; align-items: center; gap: 10px; }
+  .rtop .rounds { display: flex; gap: 4px; } .rtop .rounds button { height: 26px; padding: 0 10px; border-radius: 999px; font: 600 11.5px/1 var(--text); color: var(--muted); } .rtop .rounds button.on { background: #fff; color: var(--navy); box-shadow: 0 4px 10px -6px rgba(20,70,160,.5); }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div class="rtop glass"><span id="info">Replay</span><span class="rounds" id="rounds"></span></div>
+<div class="rmsg glass" id="msg">Loading the replay…</div>
+<div class="rbar glass">
+  <button class="btn sm gold" id="pp">Play</button>
+  <input type="range" id="seek" min="0" max="1" step="any" value="0">
+  <span class="t" id="time">0:00 / 0:00</span>
+  <span class="sp" id="speed"><button data-s="0.5">0.5x</button><button class="on" data-s="1">1x</button><button data-s="2">2x</button></span>
+</div>
+<script type="module">
+// The replay viewer (local): its own copy of the game, because once the game is in replay mode it stays there.
+// It loads a run saved by the menu (replays.js), puts the same seed into the game, sends the frames, seeks to the start
+// and plays: the game rebuilds the same track, weather and places and moves the runner and camera along the recording.
+import { getReplay } from './replays.js';
+import { recordedLook } from './issued-looks.js';
+const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+const canvas = $('#game'); let inst = null, rec = null, end = 0, playing = false, ready = false, loaded = false;
+let rebuilding = true, resume = true, failed = false, startSerial = 0, loadTimer = 0;
+const ids = (q.get('ids') || q.get('id') || '').split(',').filter(Boolean); let cur = 0;   // one run, or the rounds of a match
+// ?embed=1: one view of the side-by-side page (watch.html), which drives it: no controls here; it plays one source,
+// a saved run (id) or a recorded opponent from the ghost pack (ghost:N), and reports its state to the page.
+const embed = q.has('embed'); let src = q.get('src') || '';
+if (embed) document.body.classList.add('embed');
+// ?live=1 (with ?embed=1): one runner of a custom game that is being played, for the watching page (live.html).
+// There is no saved run here: the page says which round it is (command 'live': the seed, the speed, what the runner
+// wears) and hands over the frames as they arrive (command 'frames'); seek, play and speed work as for any view.
+const live = embed && q.has('live');
+const toParent = o => { try { window.parent.postMessage(Object.assign({ rs: 'view', view: q.get('view') || '' }, o), location.origin); } catch (e) { } };
+function controls() {
+  $('#pp').disabled = $('#seek').disabled = rebuilding || failed || !rec;
+  $('#rounds').querySelectorAll('button').forEach(b => { b.disabled = rebuilding; });
+}
+function fail(message) {
+  clearTimeout(loadTimer); failed = true; rebuilding = false; playing = false;
+  if (inst) send({ type: 'replay-play', playing: false });
+  $('#msg').style.display = ''; $('#msg').textContent = message; controls();
+  if (embed) toParent({ kind: 'error', message });
+}
+function waitForTrack() {
+  rebuilding = true; controls(); $('#msg').style.display = ''; $('#msg').textContent = 'Rebuilding the track…';
+  clearTimeout(loadTimer); loadTimer = setTimeout(() => fail('This replay took too long to load. Close it and try again.'), 90000);
+}
+let pack = null, serverRun = null;
+// R16 (server replays): src "srv:N" is a run the lobby kept. The side-by-side page (watch.html) fetched it and hands over
+// ONLY what the game needs: the seed, Normal or Blitz, the frames and the cape the player wore. No name or other player
+// text ever reaches this page (it is a game document: release/GAME-PAGE.md).
+function askServerRun(s) { return new Promise(ok => { serverRun = ok; toParent({ kind: 'need', src: s }); }); }
+function serverRecording(v) {
+  if (!v || typeof v !== 'object' || !Array.isArray(v.frames)) return null;
+  const id = (x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x) ? x : 'none', back = id(v.back);
+  // R69: the whole look kept with the run (lobby piece r69wear): the character (its number, as the lobby keeps it), aura, trail, hat
+  const CH = ['nova', 'dash', 'pulse', 'ace', 'scout', 'finn', 'grim', 'ghoul', 'remy', 'milo', 'hex', 'moss'], n = Number(v.skin);
+  return { seed: v.seed, mode: v.blitz ? 'blitz' : 'normal', frames: v.frames, meters: Number(v.meters) || 0, loadout: { back, aura: id(v.aura), trail: id(v.trail), head: id(v.head), character: Number.isInteger(n) && n >= 0 && n < CH.length ? CH[n] : 'nova' } };
+}
+async function load(s) {
+  if (s.startsWith('ghost:')) return null;   // storm-release-1117: no recorded stand-in opponents any more
+  if (s.startsWith('srv:')) return askServerRun(s);
+  return getReplay(s);
+}
+const send = o => { try { inst.SendMessage('R18f4c4964f01092a7b', 'Rb1204740862af40ae6', JSON.stringify(Object.assign({ source: 'ranked-site' }, o))); } catch (e) { console.warn(e); } };
+const wear = (m, v) => { try { inst.SendMessage('Saturn cape preview installer', m, String(v)); } catch (e) { } };
+// R69: the rest of the look a run was recorded with: aura, trail and hat (the hat was recorded but never put on; the
+// trail is its own slot). A recording from before the trail slot has a trail in `aura`; a build without SetTrail gets the
+// trail through SetAura when no aura is worn (game.js does the same).
+const TRAILS = ['lane-echo', 'step-ripple', 'rail-sparks'];
+function wearRest(L) {
+  const a0 = String(L.aura || 'none'), legacy = TRAILS.includes(a0) && !L.trail, aura = legacy ? 'none' : a0, trail = legacy ? a0 : String(L.trail || 'none');
+  wear('SetAura', aura !== 'none' ? aura : trail); wear('SetTrail', trail); wear('SetHead', String(L.head || 'none'));
+}
+// A run of a level (level codes) is shown in that level's place and weather; the next recording clears it again.
+// (Only sent when a look is held: the game's LevelLook also overrides the ?season= and ?zone= test switches.)
+let lookHeld = false;
+function levelLook(look) {
+  const on = !!(look && (look.zone || look.season)); if (!on && !lookHeld) return;
+  lookHeld = on;
+  try { inst.SendMessage('Storm edition', 'LevelLook', JSON.stringify(on ? { zone: String(look.zone || ''), season: String(look.season || '') } : {})); } catch (e) { }
+}
+const fmt = t => { const ticks = Math.max(0, Math.round((Number(t) || 0) * 10)); return Math.floor(ticks / 600) + ':' + String(Math.floor(ticks / 10) % 60).padStart(2, '0') + '.' + (ticks % 10); };
+function prefs() {   // the menu's sound setting (keys.js keeps it); ?mute for tests
+  let p = {}; try { p = JSON.parse(localStorage.getItem('rs-keys') || '{}'); } catch (e) { }
+  const audio = p.audio !== false && !q.has('mute');
+  inst.SendMessage('R18f4c4964f01092a7b', 'R3db9bd2ef6149009a3', JSON.stringify({ keys: false, music: false, audio, guard: true, showFps: false, masterVolume: 100, musicVolume: 0, up: 119, down: 115, left: 97, right: 100, up2: 273, down2: 274, left2: 276, right2: 275, resetKey: 114 }));
+}
+async function start(i = cur) {
+  const serial = ++startSerial;
+  cur = i; playing = false; failed = false; resume = true; rec = null; rebuilding = true; controls(); $('#msg').style.display = ''; $('#msg').textContent = 'Loading the replay…';
+  $('#rounds').innerHTML = ids.length > 1 ? ids.map((x, k) => `<button class="${k === cur ? 'on' : ''}" data-r="${k}">Round ${k + 1}</button>`).join('') : '';
+  controls();
+  let recording;
+  try { recording = embed ? await load(src) : await getReplay(ids[cur]); }
+  catch (error) { if (serial === startSerial) fail('This replay could not be read. Close it and try again.'); return; }
+  if (serial !== startSerial || failed) return;
+  if (!recording || !Array.isArray(recording.frames) || recording.frames.length < 2) return fail('This replay could not be found. It may have expired from this device.');
+  if (!Number.isInteger(recording.seed) || recording.seed <= 0 || recording.seed > 4294967295 || recording.frames.some((f, k, frames) => !Number.isFinite(f.t) || f.t < 0 || (k && f.t < frames[k - 1].t))) return fail('This replay has invalid recording data.');
+  rec = recording;
+  end = rec.frames[rec.frames.length - 1].t; $('#seek').max = end;
+  $('#seek').value = 0; $('#time').textContent = fmt(0) + ' / ' + fmt(end);
+  if (embed) toParent({ kind: 'info', end, meters: rec.meters || 0 });
+  $('#info').textContent = (rec.practice ? 'Practice · ' : '') + (rec.mode === 'blitz' ? 'Blitz' : rec.practice ? 'Free run' : 'Normal') + /* R16: no opponent name here (a game document holds no player text) */ ' · ' + (rec.meters || 0).toLocaleString() + ' m';
+  prefs();
+  const L = recordedLook(rec.loadout);
+  wear('SetCharacter', L.character || 'nova'); wear('SetWingStyle', L.back === 'eclipse' ? '6' : '0'); wear('SetAccessory', L.back === 'eclipse' ? 'wings' : L.back); wearRest(L);
+  levelLook(rec.look);
+  send({ type: 'replay-load', seed: rec.seed, blitz: rec.mode === 'blitz' });
+  for (let i = 0; i < rec.frames.length; i += 200) send({ type: 'replay-frames', frames: rec.frames.slice(i, i + 200) });
+  waitForTrack(); send({ type: 'replay-seek', time: 0 });
+}
+function beginWhenReady() {
+  if (!inst || !loaded || ready || failed) return;
+  ready = true;
+  if (!live) return start();
+  clearTimeout(loadTimer); $('#msg').style.display = 'none'; toParent({ kind: 'idle' });
+}
+// a round of a game being watched: the game is put on that seed and waits for frames
+function liveRound(v) {
+  ++startSerial; clearTimeout(loadTimer); playing = false; failed = false; rebuilding = false; resume = false; rec = null; end = 0;
+  if (!v || !Number.isInteger(v.seed) || v.seed <= 0 || v.seed > 4294967295) return fail('This round could not be shown.');
+  rec = { live: true, seed: v.seed, mode: v.blitz ? 'blitz' : 'normal', frames: [] };
+  prefs();
+  const L = recordedLook(v.look), back = L.back;
+  wear('SetCharacter', L.character || 'nova'); wear('SetWingStyle', back === 'eclipse' ? '6' : '0'); wear('SetAccessory', back === 'eclipse' ? 'wings' : back); wearRest(L);
+  levelLook(null);
+  send({ type: 'replay-load', seed: rec.seed, blitz: !!v.blitz });
+  $('#msg').style.display = ''; $('#msg').textContent = 'Waiting for the run…'; controls();
+}
+// more of that run: the game takes frames at any time and adds them to the ones it has
+function liveFrames(list) {
+  if (!rec || !rec.live || failed || !Array.isArray(list)) return;
+  const add = []; let last = rec.frames.length ? end : -1;
+  for (const f of list) if (f && typeof f === 'object' && Number.isFinite(f.t) && f.t > last) { add.push(f); last = f.t; }
+  if (!add.length) return;
+  rec.frames.push(...add); end = last; $('#seek').max = end;
+  send({ type: 'replay-frames', frames: add }); toParent({ kind: 'info', end, frames: rec.frames.length });
+}
+function seek(time, shouldResume = playing) {
+  if (!inst || !rec || rebuilding || failed) return;
+  resume = shouldResume; playing = false; waitForTrack(); send({ type: 'replay-seek', time });
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== (embed ? window.parent : window)) return;
+  const m = e.data && e.data.source === 'ranked-game' && e.data.event; if (!m) return;
+  if (m.type === 'loaded') { loaded = true; beginWhenReady(); }
+  if (m.type === 'replay-ready') {
+    if (!rec || !rebuilding || failed) return;
+    clearTimeout(loadTimer); rebuilding = false; controls(); $('#msg').style.display = 'none';
+    if (embed) toParent({ kind: 'ready' });
+    else { playing = resume; send({ type: 'replay-play', playing }); $('#pp').textContent = playing ? 'Pause' : 'Play'; }
+  }
+  if (embed) {   // the page decides when to play (all views together)
+    if (m.type === 'replay-time' && !rebuilding && !failed) toParent({ kind: 'time', time: m.time, playing: m.playing });
+    return;
+  }
+  if (m.type === 'replay-time' && !rebuilding && !failed) { if (!seeking) $('#seek').value = m.time; $('#time').textContent = fmt(m.time) + ' / ' + fmt(end); if (!m.playing && m.time >= end - .05) { playing = false; $('#pp').textContent = 'Replay'; } }
+});
+// commands from the side-by-side page
+addEventListener('message', e => {
+  const c = e.data; if (!embed || !c || c.rs !== 'cmd' || e.origin !== location.origin || e.source !== window.parent) return;
+  if (c.cmd === 'play' && rec && !rebuilding && !failed) { playing = !!c.value; send({ type: 'replay-play', playing }); }
+  if (c.cmd === 'seek') seek(+c.value || 0, false);
+  if (c.cmd === 'speed' && inst) send({ type: 'replay-speed', speed: +c.value || 1 });
+  if (c.cmd === 'run' && serverRun) { const ok = serverRun; serverRun = null; ok(serverRecording(c.value)); }   // R16
+  if (c.cmd === 'load' && !rebuilding && !live) { src = String(c.value || ''); if (ready) start(); }
+  if (live && c.cmd === 'live' && ready) liveRound(c.value);
+  if (live && c.cmd === 'frames') liveFrames(c.value);
+});
+let seeking = false;
+$('#pp').onclick = () => {
+  if (!rec || rebuilding || failed) return;
+  if (!playing && +$('#seek').value >= end - .05) return seek(0, true);
+  playing = !playing; send({ type: 'replay-play', playing }); $('#pp').textContent = playing ? 'Pause' : 'Play';
+};
+$('#seek').oninput = () => { if (rebuilding || failed) return; seeking = true; $('#time').textContent = fmt(+$('#seek').value) + ' / ' + fmt(end); };
+$('#seek').onchange = () => { seeking = false; seek(+$('#seek').value); };
+$('#rounds').onclick = e => { const b = e.target.closest('[data-r]'); if (b && ready && !rebuilding) start(+b.dataset.r); };
+$('#speed').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; $('#speed').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); send({ type: 'replay-speed', speed: +b.dataset.s }); };
+const script = document.createElement('script'); script.src = '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.loader.js';
+script.onerror = () => fail('The replay game could not load. Close it and try again.');
+script.onload = () => createUnityInstance(canvas, {
+  dataUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.data.unityweb', frameworkUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.framework.js.unityweb', codeUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets', companyName: 'ReverseSurfers', productName: 'Reverse Surfers', productVersion: '1.4.2',
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
+}).then(i => { inst = i; beginWhenReady(); }).catch(err => { fail('The replay game could not load. Close it and try again.'); console.error(err); });
+controls(); loadTimer = setTimeout(() => fail('The replay game took too long to load. Close it and try again.'), 90000);
+document.head.appendChild(script);
+</script>
+</body>
+</html>

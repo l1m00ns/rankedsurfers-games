@@ -1,0 +1,281 @@
+/* The Shop and Support pages: the site's own rules, copied from reversesurfers.local (assets/shop-v1/rs-shop.css and
+   assets/game-*.css: .rs-*, .support-*, .direct-*, .donor-preview, .button, .text-button), in the site's font. */
+.rs-grid, .rs-modal, .support-page, .rs-shop-status { font-family: Nunito, Arial, sans-serif; }
+.rs-modal :is(h1, h2, h3, p), .support-page :is(h1, h2, h3, p) { margin: 0; }
+.rs-modal *, .support-page * { box-sizing: border-box; }
+.support-page button, .rs-modal button { font-family: inherit; }
+.button { cursor: pointer; text-decoration: none; }
+.button:disabled { opacity: .55; cursor: default; }
+/* the art: the runner wearing the item, moving */
+.rs-look { display: grid; place-items: end center; }
+.rs-look img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; user-select: none; }
+.rs-tile-art.rs-look img { padding: 8% 10% 0; }
+.rs-modal-art.rs-look img { padding: 6% 8% 0; }
+/* the menu's own .owned label (Locker) must not restyle the site's Owned price */
+.rs-tile-price.owned, .rs-modal-price.owned { letter-spacing: normal; text-transform: none; }
+.rs-tile-price.owned { font: 700 13px/1.2 Nunito, Arial, sans-serif; color: #1d9a5a; }
+.rs-modal-price.owned { font: 900 22px/1.2 Nunito, Arial, sans-serif; color: #1d5278; }
+/* in the menu's panel: the support page fills the panel's width */
+#panel[data-id="support"] .support-page { max-width: none; }
+#panel[data-id="support"] .support-checkout { padding: 22px 0; gap: 30px; }
+@media (max-width: 760px) { .support-checkout { grid-template-columns: 1fr !important; } }
+.button{display:inline-flex;justify-content:center;align-items:center;gap:9px;border:2px solid white;border-radius:9px;padding:10px 18px;min-height:43px;background:linear-gradient(#32a7f5,#168be0);box-shadow:0 3px #116aa7;color:#fff;font-size:13px;font-weight:900;text-shadow:0 1px #166da3}
+.button.yellow,.button.lime{background:linear-gradient(#ffe855,#ffbe22);color:#704400;box-shadow:0 4px #c88105;text-shadow:0 1px #fff6b0;border-color:#fff5b2}
+.button.light{background:linear-gradient(#fff,#e8f3fa);color:#367baa;box-shadow:0 3px #9bc3d9;border-color:#fff;text-shadow:none}
+.button.small{font-size:11px;min-height:35px;padding:6px 12px}
+.text-button{background:none;border:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;color:#3a81ae;font-size:12px;font-weight:800;padding:10px 0}
+.button.compact{padding:7px 12px;min-height:34px;font-size:12px;box-shadow:none;border:1px solid #bedceb;white-space:nowrap}
+.donor-preview{margin-top:30px;padding-top:25px;border-top:1px solid #d6e5f0}
+.donor-preview header{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.donor-preview h2{font-size:20px;font-weight:900;color:#286b98;margin:0}
+.donor-preview header p{font-size:12px;color:#7896aa;margin-top:6px}
+.donor-preview header>span{font-size:11px;color:#7291a7;white-space:nowrap}
+.donor-preview-label{font-size:10px;color:#879eae;margin:13px 0 10px}
+.donor-preview table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #d7e7f1;border-radius:10px;overflow:hidden;background:#fff;font-size:13px}
+.donor-preview th{text-align:left;font-size:10px;color:#7797ad;text-transform:uppercase;font-weight:600;letter-spacing:.5px;background:#eff8fe;padding:12px 16px}
+.donor-preview td{padding:15px 16px;border-top:1px solid #e4eff6}
+.donor-preview td:first-child{color:#8ba4b5;width:42px}
+.donor-preview th:last-child,.donor-preview td:last-child{text-align:right}
+.donor-preview td:nth-child(2){font-weight:800;color:#28648e}
+.donor-preview td:last-child{color:#3c7296;font-weight:700;font-variant-numeric:tabular-nums}
+.donor-preview-note{font-size:11px;color:#7896aa;margin-top:12px;line-height:1.6}
+@media(max-width:640px){.donor-preview th,.donor-preview td{padding:12px 10px}.donor-preview h2{font-size:18px}.donor-preview header{align-items:flex-start}}
+.support-page{max-width:940px;margin:0 auto;border:2px solid white;border-radius:16px;overflow:hidden;background:#f4fbff;color:#285c80}
+.support-page-heading{background:#fff;padding:25px 30px}
+.support-page-heading h1{font-size:29px;color:#2a8fc1;line-height:1.25;font-weight:1000}
+.support-page-heading p{font-size:13px;color:#7399b8;margin-top:8px}
+.support-page-body{max-width:810px;margin:0 auto;padding:25px 28px 28px}
+.support-intro{display:flex;align-items:center;justify-content:center;gap:10px;color:#6d8fa7;font-size:14px;margin-bottom:24px}
+.support-intro svg{color:#3495c4;flex:none}
+.support-coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.support-coins button{display:flex;align-items:center;text-align:left;gap:12px;position:relative;background:#fff;border:1px solid #cfe2ef;border-radius:10px;padding:13px 16px;color:#285d83;font:inherit;cursor:pointer}
+.support-coins button[aria-pressed=true]{border:2px solid #349fda;padding:12px 15px;background:#ebf7ff}
+.support-coins button>span:nth-child(2){font-size:14px;font-weight:800}
+.support-coins small{display:block;font-size:10px;margin-top:3px;color:#7798ae}
+.support-coins button>svg{margin-left:auto;color:#259ad4}
+.support-coin-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:50%;font:26px Arial,sans-serif}
+.support-coin-icon.SOL{background:#ece8fb;color:#735cc6}
+.support-coin-icon.ETH{background:#eaf0fd;color:#6e85c7}
+.support-coin-icon.BTC{background:#fff1d7;color:#eaa224}
+.support-checkout{display:grid;grid-template-columns:1fr 1fr;gap:46px;padding:30px 0}
+.support-amount-area>label{font-size:12px;font-weight:800;color:#5e839d;display:block;margin-bottom:10px}
+.support-amount{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cbdeec;border-radius:8px;padding:11px 15px;font-size:24px;color:#4880a2}
+.support-amount input{min-width:0;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#28648e;font-family:inherit;font-size:36px;font-weight:800;line-height:1.2;outline:none}
+.support-amount:focus-within{outline:2px solid #349fda;outline-offset:2px}
+.support-amounts{display:flex;gap:8px;margin-top:12px}
+.support-amounts button{flex:1;border:1px solid #d2e4ef;border-radius:6px;padding:8px;background:#fff;color:#59829e;cursor:pointer}
+.support-amounts button[aria-pressed=true]{color:#227fae;border-color:#78b8dd;background:#e9f7ff}
+.support-network{font-size:11px;color:#7995a8;line-height:1.8;margin-top:14px}
+.support-reward{padding-top:2px}
+.support-reward-example{display:inline-flex;border:1px solid #d5e8f4;background:#fff;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:800}
+.support-reward h2{font-size:16px;color:#286b98;margin:17px 0 8px}
+.support-reward>p{font-size:13px;line-height:1.65;color:#6689a2}
+.support-reward .support-small{font-size:11px;margin-top:7px;color:#88a0b1}
+.support-account{font-size:12px;text-align:center;margin-bottom:15px;color:#66869e}
+.support-account strong{color:#346c92}
+.support-create.button{display:flex;align-items:center;gap:9px;justify-content:center;width:100%;font-size:15px;padding:12px}
+.support-explanation{text-align:center;font-size:11px;line-height:1.7;color:#809caf;max-width:510px;margin:15px auto 0}
+.support-error,.support-message{padding:12px;border-radius:7px;font-size:13px;line-height:1.5;margin:12px 0;background:#fff3e2;color:#956328}
+.support-error{background:#fff0ef;color:#b45549}
+.support-payments{border-top:1px solid #d6e5f0;margin-top:24px;padding-top:21px}
+.support-payments>h2{font-size:14px;color:#54809f;margin-bottom:14px}
+.support-payment-row{display:flex;justify-content:space-between;align-items:center;gap:18px;background:#fff;border:1px solid #d7e8f3;border-radius:9px;padding:17px;margin-top:10px}
+.support-payment-row strong{font-size:14px}
+.support-payment-row strong span{font-weight:500;color:#7d9aac}
+.support-payment-row p{display:flex;align-items:center;gap:6px;font-size:12px;color:#7390a5;margin:7px 0 0}
+.support-payment-row small{display:block;font-size:11px;color:#9b7b42;margin-top:7px;max-width:300px;line-height:1.6}
+.support-payment-row.paid{border-color:#98c6df}
+.support-payment-row.paid p{color:#357fa6}
+.support-payment-actions{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.support-payment-actions .button{font-size:12px;padding:9px 11px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}
+.support-check{display:flex;gap:5px;align-items:center;font-size:11px;border:0;background:transparent;color:#548cb0;cursor:pointer}
+.support-page button:focus-visible,.support-page a:focus-visible{outline:2px solid #286493;outline-offset:3px}
+@media(max-width:640px){.support-page-heading{padding:22px}.support-page-heading h1{font-size:24px}.support-page-body{padding:22px 18px}.support-intro{font-size:12px;line-height:1.6}.support-coins{gap:7px}.support-coins button{gap:7px;padding:12px 8px}.support-coins button[aria-pressed=true]{padding:11px 7px}.support-coins button>span:nth-child(2){font-size:12px}.support-coins button>svg{display:none}.support-coin-icon{width:24px;height:24px;font-size:21px}.support-checkout{grid-template-columns:1fr;gap:25px}.support-payment-row{flex-wrap:wrap}.support-payment-actions{width:100%;align-items:flex-start}}
+.support-page #support-amount{font-family:inherit;font-size:36px;font-weight:800;line-height:1.2}
+.support-page .support-amount>span{font-size:36px;font-weight:800;line-height:1.2}
+.direct-payment{background:#fff;border:1px solid #c7dfef;border-radius:12px;padding:20px;margin-top:14px}
+.direct-payment-heading{display:flex;gap:14px;justify-content:space-between;align-items:center}
+.direct-payment-heading strong{font-size:15px}
+.direct-payment-heading strong span{font-weight:500;color:#7997ad}
+.direct-payment-heading p{display:flex;gap:6px;align-items:center;font-size:12px;color:#6689a4}
+.direct-payment.paid{border-color:#8ec1dd}
+.direct-payment.paid .direct-payment-heading p{color:#247cac}
+.direct-payment-layout{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.direct-qr{background:#fff;border:1px solid #dbeaf4;border-radius:9px;padding:8px;aspect-ratio:1;display:grid;place-items:center}
+.direct-qr img{width:100%;height:auto;display:block}
+.direct-instructions h3{font-size:12px;color:#6b8a9f;margin:0 0 7px}
+.direct-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.direct-copy code{font-size:15px;overflow-wrap:anywhere;color:#265f87}
+.direct-copy button{padding:5px;flex:none;background:transparent;border:0;color:#3a91bc;cursor:pointer}
+.direct-instructions>p{font-size:11px;color:#7493a8;margin:9px 0 14px}
+.direct-address label{font-size:11px;color:#7d9bad;display:block;margin-bottom:6px}
+.direct-address code{font-size:11px;line-height:1.6}
+.direct-wallet.button{display:inline-flex;align-items:center;gap:7px;font-size:12px;margin-top:14px;padding:9px 13px;text-decoration:none}
+.direct-important{font-size:12px;line-height:1.7;color:#5e8099;margin-top:20px}
+.direct-expiry{font-size:11px;line-height:1.6;color:#849bad;margin-top:7px}
+.direct-note{font-size:12px;line-height:1.7;color:#66849b;margin-top:12px}
+.direct-checks{border-top:1px solid #e2edf5;margin-top:16px;padding-top:13px}
+.direct-checks details{margin-top:12px;font-size:11px;color:#728da1}
+.direct-checks summary{cursor:pointer}
+.direct-checks label{display:block;margin-top:13px}
+.direct-checks input{width:100%;box-sizing:border-box;margin:7px 0;font-size:12px;padding:9px;border:1px solid #c6dfee;border-radius:6px}
+.direct-checks details p{font-size:11px;line-height:1.5}
+.direct-checks .button{font-size:11px;margin-top:10px;padding:7px 10px}
+@media(max-width:640px){.direct-payment{padding:16px}.direct-payment-heading{align-items:flex-start;flex-direction:column;gap:7px}.direct-payment-layout{grid-template-columns:1fr;gap:18px}.direct-qr{width:145px;justify-self:center}.direct-copy code{font-size:13px}.direct-address code{font-size:11px}}
+.direct-expiry strong{color:#386f94;font-weight:700}
+.direct-receipt{margin-top:14px;font-size:12px;color:#66849b}
+.direct-receipt summary{cursor:pointer}
+.direct-receipt p{margin:12px 0 8px}
+.direct-receipt label{display:block;font-size:11px;margin-bottom:6px}
+.direct-receipt code{font-size:11px}
+.support-coin-icon.SOL,.support-coin-icon.ETH,.support-coin-icon.BTC{background:transparent}
+.support-coin-icon>svg{display:block;width:100%;height:100%}
+.support-coin-icon>img{display:block;width:100%;height:100%;object-fit:contain}
+.support-page .support-coin-icon>img{width:32px;height:32px;max-height:32px;object-fit:contain}
+@media(max-width:640px){.support-page .support-coin-icon>img{width:24px;height:24px;max-height:24px}}
+.support-visibility{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#66869e;margin:0 0 18px;line-height:1.5}
+.support-visibility input{flex:none;width:15px;height:15px;accent-color:#349fda}
+.donor-preview table{margin-top:16px}
+.support-methods{display:grid;gap:18px;margin-bottom:22px}
+.support-methods.with-paypal{grid-template-columns:1fr 1fr}
+.support-method{background:#fff;border:1px solid #cfe2ef;border-radius:12px;padding:20px}
+.support-method h2{font-size:18px;color:#286e99}
+.support-method>p{font-size:12px;line-height:1.7;color:#7491a5;margin:10px 0 16px}
+.support-method .support-coins{gap:7px}
+.support-method .support-coins button{flex-direction:column;text-align:center;padding:10px 5px;gap:6px}
+.support-method .support-coins button[aria-pressed=true]{padding:9px 4px}
+.support-method .support-coins button>span:nth-child(2){font-size:11px}
+.support-method .support-coins button>svg{display:none}
+.support-method .support-create{font-size:13px;text-decoration:none}
+.support-method .support-small{font-size:11px;margin-top:15px}
+@media(max-width:700px){.support-methods.with-paypal{grid-template-columns:1fr}}
+.support-method .support-coins button:only-child{grid-column:1 / -1;justify-self:start;width:auto;min-width:108px;flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 10px}
+.support-method .support-coins button:only-child>span:nth-child(2){font-size:14px;text-align:left}
+.support-method{display:flex;flex-direction:column;gap:16px}
+.support-method .support-create{margin-top:auto}
+.support-disclosure{font-size:11px;color:#7491a5;text-align:center;line-height:1.5}
+.support-page-body>.support-checkout{padding-top:8px}
+.support-method-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.support-method-heading .support-coins{display:flex}
+.support-method-heading .support-coin-icon,.support-page .support-method-heading .support-coin-icon>img{width:24px;height:24px}
+.support-method-heading .support-coins small{font-size:9px;margin-top:1px}
+.support-method .support-create{margin-top:0}
+/* Shop tab (local preview v2): store grid (name + price), item view on the player's character. */
+.rs-shop{padding:26px 30px 34px}
+.rs-shop-title{margin:0 0 20px}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.rs-tile{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;border-radius:12px}
+.rs-tile:focus-visible{outline:2px solid #1a8fe0;outline-offset:4px}
+.rs-tile-art{aspect-ratio:1;border-radius:12px;overflow:hidden;background:linear-gradient(#fff,#e1f0fa);border:1px solid var(--line,#c5dfed);margin-bottom:9px;transition:transform .15s ease;display:grid;grid-template-rows:minmax(0,1fr)}
+.rs-tile-art.duo,.rs-modal-art.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rs-tile:hover .rs-tile-art{transform:translateY(-2px)}
+.rs-tile-name{font-weight:800;font-size:15px;color:#1d5278}
+.rs-drop-note{place-items:center;text-align:center;padding:16px;box-sizing:border-box}
+.rs-tile-price{font-weight:700;font-size:13px;color:#527189;display:flex;gap:7px}
+.rs-tile-price s,.rs-modal-price s{opacity:.55;font-weight:600}
+.rs-modal-backdrop{position:fixed;inset:0;background:#07111dd0;z-index:200;display:grid;place-items:center;padding:20px}
+.rs-modal{position:relative;display:grid;grid-template-columns:1.1fr 1fr;width:min(920px,100%);max-height:calc(100vh - 40px);background:#fff;border:1px solid #a9c3d7;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0007}
+.rs-modal-art{position:relative;aspect-ratio:1;max-height:calc(100vh - 42px);background:linear-gradient(#fff,#e1f0fa);display:grid;grid-template-rows:minmax(0,1fr)}
+.rs-modal-side{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:26px;overflow:auto}
+.rs-modal-side h2{margin:0;font-size:26px;color:#1d5278}
+.rs-modal-price{font-size:22px;font-weight:900;color:#1d5278;margin-bottom:4px;display:flex;gap:9px;align-items:baseline}
+.rs-modal-note{margin:0;font-size:12px;color:#718b9e}
+.rs-modal-side .button{width:100%}
+.rs-modal-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#0000000d;color:#35546b;font-size:22px;line-height:1;cursor:pointer;z-index:1}
+@media(max-width:640px){.rs-shop{padding:18px 16px 26px}.rs-grid{grid-template-columns:1fr 1fr;gap:14px}.rs-modal{grid-template-columns:1fr;overflow:auto}.rs-modal-art{aspect-ratio:1}.rs-modal-side{padding:18px}}
+@media(prefers-reduced-motion:reduce){.rs-tile-art{transition:none}}
+/* payment choice: Stripe (card / Apple Pay / Google Pay), PayPal, crypto */
+.rs-pay{display:flex;flex-direction:column;gap:8px}
+.rs-pay>b{font-size:15px}
+.rs-pay .button{width:100%;min-height:44px}
+.rs-pay-amount{margin:0;font-size:15px}
+.rs-pay-address{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(13,29,44,.06);font-size:12px;overflow:hidden}
+.rs-pay-address code{flex:1;min-width:0;overflow-wrap:anywhere}
+.rs-pay-row{display:flex;gap:8px}
+.rs-pay-row .button{flex:1;text-decoration:none;display:inline-grid;place-items:center}
+.rs-shop-status{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(26,143,224,.1);font-weight:800}
+.rs-pay-link{text-decoration:none;display:inline-grid;place-items:center}
+
+/* Launch Support: quiet glass, clear payment choices. */
+.support-modern { border:0;background:rgba(255,255,255,.7);border-radius:24px; }
+.support-modern .support-page-heading { position:relative;overflow:hidden;padding:34px;background:linear-gradient(125deg,#112e50,#264e78 70%,#5a6c87);color:#fff; }
+.support-modern .support-eyebrow { display:block;text-transform:uppercase;letter-spacing:.18em;font:700 10px/1.3 var(--text);color:#a9d7ff;margin-bottom:15px; }
+.support-modern .support-page-heading h1 { color:#fff;font:400 clamp(30px,4vw,46px)/1.04 var(--display);letter-spacing:-.045em;position:relative;z-index:1; }
+.support-modern .support-page-heading p { max-width:36ch;margin-top:17px;color:#d2e5f4;font:400 14px/1.55 var(--text);position:relative;z-index:1; }
+.support-hero-diamond { position:absolute;right:5%;top:30%;transform:rotate(12deg);filter:drop-shadow(0 20px 40px #041c3e80);opacity:.85; }
+.support-hero-diamond svg { width:110px;height:110px; }
+.support-modern .support-page-body { padding:26px 30px 30px;max-width:none; }
+.support-modern .support-checkout { gap:28px!important;padding:0 0 25px!important;align-items:center; }
+.support-modern .support-amount { border-radius:16px;padding:12px 17px;border:1px solid #cbd8e4;background:#fff; }
+.support-modern .support-amount input { font:450 36px/1.1 var(--display);color:#193b5c; }
+.support-modern .support-amounts button { border-radius:999px;font-weight:700;color:#465f78;padding:10px 6px;border-color:transparent;background:#e8eff5; }
+.support-modern .support-amounts button[aria-pressed=true] { color:#0c3657;background:#d4e7f8;border-color:#a5caea; }
+.support-modern .support-reward { border-left:1px solid #d8e2eb;padding:8px 0 8px 26px; }
+.support-modern .support-reward-example { border:0;background:#e7f2fb;border-radius:999px;padding:10px 15px; }
+.support-modern .player-name { display:inline-flex;align-items:center;gap:7px; }
+.support-modern .support-reward h2 { font-size:16px;color:#234260;margin:13px 0 5px; }
+.support-modern .support-methods { display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin:0; }
+.support-modern .support-method { border:1px solid #d5e0e9;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:12px; }
+.support-modern .support-method-heading { display:block;min-height:0; }
+.support-modern .support-method-heading h2 { color:#183b5b;font:650 19px/1.2 var(--display); }
+.support-modern .support-method p { flex:1;font:400 12px/1.5 var(--text);color:#6b7e90; }
+.support-modern .support-secure { display:block;margin-top:5px;font:500 10px/1.2 var(--text);color:#788da0; }
+.support-modern .button { box-shadow:none;text-shadow:none;border:0;border-radius:12px;padding:13px 16px;font:650 12px/1.3 var(--text);min-height:44px; }
+.support-modern .button.yellow { color:#18334f;background:#ffdc83; }
+.support-modern .button.light { color:#234d74;background:#edf3f8; }
+.support-modern .button:hover:not(:disabled) { filter:brightness(.96); }
+.support-modern .button:focus-visible,.support-modern summary:focus-visible { outline:2px solid #307ab5;outline-offset:3px; }
+.support-modern .support-crypto { margin-top:16px;padding:15px 2px;border-top:1px solid #dce6ee; }
+.support-modern .support-crypto summary { cursor:pointer;font:600 12px/1.4 var(--text);color:#4d6b83; }
+.support-modern .support-crypto summary span { float:right;font-weight:400;color:#8296a7; }
+.support-modern .support-crypto p { margin:14px 0;color:#6b7e90;font:400 12px/1.5 var(--text); }
+.support-modern .support-disclosure { color:#7b8d9e;font:400 11px/1.5 var(--text);text-align:left;margin-top:15px; }
+.support-modern .support-message,.support-modern .support-error { margin:14px 0;padding:14px;border-radius:12px; }
+@media(max-width:760px) { .support-modern .support-methods { grid-template-columns:1fr; }.support-modern .support-reward { border-left:0;border-top:1px solid #d8e2eb;padding:20px 0 0; }.support-modern .support-page-heading { padding:27px; }.support-modern .support-page-body { padding:22px; }.support-hero-diamond { right:5%;opacity:.35; }.support-hero-diamond svg { width:90px;height:90px; } }
+/* Support uses the same light glass panels and pill actions as the lobby. */
+.support-modern { background:transparent; border:0; border-radius:0; font-family:var(--text); }
+.support-modern .support-page-heading { padding:0 0 22px; background:transparent; color:var(--navy); overflow:visible; }
+.support-modern .support-page-heading p { max-width:58ch; margin:0; color:var(--muted); font:400 14px/1.6 var(--text); }
+.support-modern .support-page-body { padding:0; }
+.support-modern .support-checkout { background:rgba(255,255,255,.38); border:1px solid rgba(255,255,255,.8); border-radius:22px; padding:24px!important; margin-bottom:16px; }
+.support-modern .support-amount { background:rgba(255,255,255,.65); border-color:rgba(30,70,120,.15); }
+.support-modern .support-reward-example { background:rgba(255,255,255,.7); border:1px solid #fff; color:var(--navy); }
+.support-modern .support-reward h2 { font:550 19px/1.2 var(--display); color:var(--navy); }
+.support-modern .support-reward p { color:var(--muted); }
+.support-modern .support-methods { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.support-modern .support-method { background:rgba(255,255,255,.4); border:1px solid rgba(255,255,255,.85); border-radius:22px; padding:20px; }
+.support-modern .support-method-heading h2 { color:var(--navy); font:550 22px/1.15 var(--display); }
+.support-modern .support-method p { color:var(--muted); font:400 13px/1.55 var(--text); }
+.support-modern .button { border-radius:999px; font:600 12px/1.3 var(--text); }
+.support-modern .button.yellow { background:linear-gradient(var(--gold1),var(--gold2)); color:#382800; }
+.support-modern .button.light { background:rgba(255,255,255,.84); color:var(--navy); box-shadow:inset 0 0 0 1px #fff; }
+.support-modern .support-create { margin-top:auto; }
+@media(max-width:1050px) { .support-modern .support-methods { grid-template-columns:1fr; }.support-modern .support-method { padding:18px; } }
+@media(max-width:760px) { .support-modern .support-page-heading { padding:0 0 20px; }.support-modern .support-page-body { padding:0; }.support-modern .support-checkout { padding:20px!important; } }
+@media(min-width:1051px) and (max-height:800px) {
+  .support-modern .support-page-heading { padding-bottom:12px; }
+  .support-modern .support-checkout { padding:16px!important;gap:20px!important;margin-bottom:12px; }
+  .support-modern .support-amount-area>label { margin-bottom:6px; }
+  .support-modern .support-amount { padding:8px 12px; }
+  .support-modern #support-amount,.support-modern .support-amount>span { font-size:30px; }
+  .support-modern .support-amounts { margin-top:8px; }
+  .support-modern .support-amounts button { padding:6px; }
+  .support-modern .support-network { margin-top:8px; }
+  .support-modern .support-method { padding:14px;gap:8px; }
+  .support-modern .support-method-heading h2 { font-size:20px; }
+  .support-modern .support-method p { margin:0; }
+  .support-modern .support-create { padding:10px; }
+}
+
+/* R16: item pictures that are not the runner (hat and aura shop pictures, cape textures, neutral tiles) */
+.rs-look img.item-pic { object-fit: contain; object-position: center; padding: 10% !important; border-radius: 18%; }
+.rs-look > svg { width: 100%; height: 100%; display: block; padding: 8%; box-sizing: border-box; }
+.item .art img.item-pic { height: 116px; width: 116px; object-fit: contain; border-radius: 22px; }
+.item .art svg.art-neutral { width: 104px; }
+
+/* A long name can wrap before it pushes a seven-figure amount off a phone. */
+#top-supporters table{table-layout:auto}
+#top-supporters :is(th,td):last-child{width:1%;white-space:nowrap}
+#top-supporters td:nth-child(2){overflow-wrap:anywhere}
+#top-supporters .player-name{display:inline;white-space:normal}
+@media(max-width:420px){#top-supporters :is(td,th){padding-inline:6px}}

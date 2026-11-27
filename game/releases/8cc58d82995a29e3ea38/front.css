@@ -1,0 +1,134 @@
+/* front.css: the few new pieces on real accounts, in the menu's own look (its colours, glass and type). */
+
+/* Sign in / sign up: a glass card over the world; the menu waits behind it */
+html.signed-out #ui, html.signed-out #pausebtn { visibility: hidden; }
+#signin { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; }
+.signin { width: min(420px, 100%); padding: 28px 26px 24px; border-radius: 26px; display: grid; gap: 14px; }
+.signin .si-brand b { font: 600 30px/1 var(--display); color: #fff; text-shadow: 0 2px 14px rgba(8, 34, 90, .35); }
+/* R7 (owner, 17 Nov): the two tabs share the pill's full width, half each, text centred (same pill look and height).
+   The old rule, to put it back: .signin .si-tabs { margin: 0; }   (the pill spanned the card, the tabs sat on its left) */
+.signin .si-tabs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.signin .si-tabs button { width: 100%; justify-content: center; text-align: center; }
+/* R7: rename locked until the next allowed day: the field and the button look switched off */
+#profile-rename-form [disabled] { opacity: .5; cursor: not-allowed; }
+.signin .si-form { display: grid; gap: 8px; }
+.signin .field input { width: 100%; }
+.signin .si-rule { margin: -2px 0 4px; font: 500 12px/1.3 var(--text); opacity: .8; color: #fff; }
+.signin .si-note { min-height: 0; margin: 4px 0 0; font: 700 13px/1.35 var(--text); color: #ffe1e1; }
+.signin .si-note:not(.on) { display: none; }
+.signin .si-go { margin-top: 8px; justify-content: center; }
+.signin .si-check { min-height: 65px; }
+
+/* an item you own that the menu has no picture for: a plain card with its name */
+.card.item.plain .art svg { opacity: .9; }
+
+/* report form and small notes */
+.found.report { max-width: 460px; }
+.found.report .report-why { flex-wrap: wrap; height: auto; gap: 4px; }
+.found.report textarea { width: 100%; min-height: 72px; resize: vertical; border: 0; background: transparent; font: 600 14px/1.4 var(--text); color: inherit; outline: none; }
+.btn.soon { opacity: .6; }
+.btn.soon em { font-style: normal; font-size: 10px; margin-left: 6px; opacity: .8; }
+.drop .n.read { opacity: .72; }
+
+/* the match: the round card is short (the next round comes 3 to 12 s later) */
+.gx-round-quick .gx-foot .gx-wait { font-size: 14px; }
+.gx-confirm { max-width: 420px; }
+#match-status { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 6; padding: 10px 18px; border-radius: 16px; font: 800 18px/1.2 var(--display, system-ui); color: #fff; text-align: center; pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+#match-status:empty { display: none; }
+#match-status small { display: block; font: 600 13px/1.3 var(--text, system-ui); opacity: .9; margin-top: 4px; }
+#match-count { position: fixed; left: 50%; top: 34%; transform: translateX(-50%); z-index: 6; font: 800 96px/1 var(--display, system-ui); color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .5); pointer-events: none; }
+#match-count:empty { display: none; }
+
+/* a short line from the lobby (its own words), top centre */
+#lobby-note { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -140%); z-index: 30; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 14px; font: 700 14px/1.35 var(--text, system-ui); color: var(--navy, #102a4e); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+#lobby-note.on { transform: translate(-50%, 0); }
+#lobby-note button { margin-left: 10px; }
+
+/* ---- release 1 (helper F2) ---- */
+/* the plaza, drawn from above until the game's picture plugs in */
+#plaza-map { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; }
+#plaza-map[hidden] { display: none; }
+.hub-people { position: absolute; right: 28px; top: 92px; width: min(280px, calc(100vw - 56px)); max-height: 46vh; overflow: auto; padding: 12px 14px; border-radius: 18px; display: grid; gap: 8px; color: var(--navy); }
+.hub-people b { font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.hub-people ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hub-people li { display: grid; gap: 2px; cursor: pointer; }
+.hub-people li.me { cursor: default; opacity: .8; }
+.hub-people small { font: 500 11.5px/1.3 var(--text); opacity: .8; }
+.hub-who { border: 0; background: none; padding: 0; margin-right: 7px; font: 700 13px/1.3 var(--text); color: #ffe28c; cursor: pointer; }
+.hub-log li.mine .hub-who { color: #9fd0ff; cursor: default; }
+.hub-line-menu { position: fixed; z-index: 30; display: grid; gap: 6px; padding: 10px; border-radius: 14px; min-width: 180px; }
+.hub-line-menu b { font: 700 13px/1.2 var(--text); color: var(--navy); }
+@media (max-width: 760px) { .hub-people { display: none; } }
+
+/* trades and first to N: a small counter */
+.trade-offer { max-width: 620px; }
+.trade-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: left; margin: 10px 0; }
+.trade-side { display: grid; gap: 6px; align-content: start; }
+.trade-item small { opacity: .7; }
+.trade-count { display: inline-flex; align-items: center; gap: 8px; }
+.trade-count b { min-width: 18px; text-align: center; }
+/* 18 Nov (owner: a trade "needs ui or visuals to see easier whats being traded"): the items as pictures, You get | You give */
+.trade-vis { display: flex; align-items: flex-start; gap: 10px; margin-top: 8px; flex-wrap: wrap; text-align: left; }
+.tv-side { display: grid; gap: 5px; align-content: start; min-width: 0; padding: 8px 10px; border-radius: 14px; background: rgba(13,29,44,.05); }
+.tv-side .lbl-s { margin: 0; }
+.tv-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv-item { display: grid; justify-items: center; align-content: start; gap: 3px; width: 66px; text-align: center; }
+.tv-item b { font: 600 10.5px/1.15 var(--text); color: var(--navy); overflow-wrap: anywhere; }
+.tv-art { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 13px; background: radial-gradient(closest-side, rgba(120,180,255,.3), rgba(255,255,255,.55)); overflow: hidden; flex: none; }
+.tv-art > * { width: 100%; height: 100%; }
+.tv-art img, .tv-art svg { width: 100% !important; height: 100% !important; object-fit: contain; transform: none !important; }
+.tv-art.sm { width: 36px; height: 36px; border-radius: 10px; }
+.tv-swap { align-self: center; font-size: 20px; line-height: 1; opacity: .5; }
+.tv-none { font: 600 12px/1.2 var(--text); opacity: .6; padding: 4px 2px; }
+.trade-row { align-items: flex-start; flex-wrap: wrap; } .trade-row .grow { min-width: 200px; }
+.trade-item .ti-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.trade-item.picked { background: rgba(255,200,80,.18); border-radius: 12px; }
+.ch-wins { margin: 0 auto 10px; max-width: 260px; }
+@media (max-width: 560px) { .trade-sides { grid-template-columns: 1fr; } }
+
+/* season badges: one trophy per kind with a count */
+.season-badge-group { display: inline-flex; align-items: center; gap: 1px; }
+.season-count { font: 800 10px/1 var(--text); opacity: .85; }
+
+/* shop: the live countdown */
+.rs-tile-ends { display: block; font: 700 11.5px/1.2 var(--text); opacity: .8; }
+
+/* the replay page */
+body.replay-page { min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; background: linear-gradient(180deg, #8cc4f2, #d9ecfb); }
+#replay { max-width: 1200px; margin: 0 auto; padding: 16px; border-radius: 22px; display: grid; gap: 12px; }
+.rp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rp-head h1 { margin: 0; font: 600 24px/1.1 var(--display); color: var(--navy); }
+.rp-stage { display: grid; gap: 10px; height: min(62vh, 560px); }
+.rp-stage.side { grid-template-columns: 1fr 1fr; }
+.rp-stage.together { grid-template-columns: 1fr; }
+.rp-stage.together #rp-b { display: none; }
+.rp-view { position: relative; border-radius: 16px; overflow: hidden; background: #10141c; }
+.rp-name { position: absolute; left: 12px; top: 10px; z-index: 1; color: #fff; font: 700 14px/1.2 var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.rp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rp-controls input[type=range] { flex: 1; min-width: 160px; }
+.rp-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.rp-group .btn.on { box-shadow: inset 0 0 0 2px var(--blue); }
+@media (max-width: 700px) { .rp-stage.side { grid-template-columns: 1fr; height: auto; } .rp-view { height: 34vh; } }
+
+/* ---------- F3: the Unity build behind the menu (unity-game.js; html.unity once it draws) ---------- */
+html.unity #world .lay { display: none; }
+html.unity #world { background: #0e141b; }
+/* the Locker, the Shop and an item tried on: your real runner behind the panel stays sharp */
+html.unity.panel-open:has(#panel[data-id="locker"]) #world, html.unity.panel-open:has(#panel[data-id="shop"]) #world, html.unity.trying-on #world { filter: none; }
+html.unity.trying-on .rs-modal-backdrop { background: rgba(8,20,40,.18); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.unity .lp-art .look { display: none; }
+html.unity .lp-art::after { content: "On your runner"; display: grid; place-items: center; height: 100%; min-height: 64px; font: 700 12px/1.2 var(--small, system-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #556); }
+/* the plaza in the Unity picture: names over heads (#tags, fable.css), the emote dock */
+html.unity.hub #plaza-map { display: none; }
+#tags[hidden] { display: none; }
+.hub-dock[hidden] { display: none; }
+/* the replay page in the Unity picture: the runs fill the screen, the controls sit on top */
+canvas.game-full { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; outline: none; }
+html.unity body.replay-page { background: #0e141b; padding: 0; }
+html.unity #replay { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(1100px, calc(100vw - 24px)); z-index: 2; padding: 12px 14px; }
+html.unity #rp-stage { display: none; }
+html.unity .rp-head h1 { font-size: 18px; }
+#rp-follow[hidden] { display: none; }
+/* the Locker and the Shop stand to the right of your runner (the lobby shot has it in the middle), so you see it wear things */
+@media (min-width: 900px) { html.unity #panel[data-id="locker"], html.unity #panel[data-id="shop"] { width: min(520px, 40vw); } }
+.hub-state[hidden] { display: none; }   /* (the chip showed "Offline" while connected: its display beat [hidden]) */
