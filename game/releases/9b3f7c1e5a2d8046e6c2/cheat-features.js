@@ -11,25 +11,25 @@
     add({ group, section, name, desc, kind: 'toggle', id, className: id, css, ...extra });
   };
 
-  // ------------------------------------------------------------------ Bot (100)
-  const RATINGS = [600, 900, 1200, 1800, 2500, 3200];
-  const MODES = [['normal', 'Normal'], ['blitz', 'Blitz'], ['coins', 'Coins'], ['arena', 'Arène']];
-  for (const rating of RATINGS) for (const [mode, label] of MODES) for (const direct of [false, true]) {
-    action('bot', 'Duel bot', `Bot ${rating} · ${label}${direct ? ' · direct' : ''}`,
-      `Duel ${label.toLowerCase()} contre un bot à ${rating} Elo${direct ? ', lancé tout de suite' : ', carte d’acceptation'}.`,
-      { do: 'cheat', payload: { action: 'queue-bot', mode: mode === 'arena' ? 'normal' : mode, botRating: rating, botSpeed: mode === 'blitz' ? 1.3 : 1, winsRequired: direct || mode === 'arena' ? 1 : 3, instant: direct } });
+  // ------------------------------------------------------------------ Auto-Bot + contrôles (74)
+  // A preset starts the client-side loop in cheats.js: it asks the local API for the match, wins it (forceWin writes
+  // 999 999 m), then queues the next bot. The 30 manual controls below still expose every match action one by one.
+  const AUTO_RATINGS = [600, 900, 1200, 1800, 2500, 3200];
+  const AUTO_MODES = [['normal', 'Normal'], ['blitz', 'Blitz'], ['coins', 'Coins'], ['arena', 'Arène']];
+  for (const rating of AUTO_RATINGS) for (const [mode, label] of AUTO_MODES) {
+    action('bot', 'Auto-Bot', `Auto-Bot ${rating} · ${label}`,
+      `Le bot joue à ta place en ${label.toLowerCase()} contre une IA ${rating} Elo : il enchaîne les matchs et gagne instantanément.`,
+      { do: 'special', payload: { auto: { rating, mode: mode === 'arena' ? 'normal' : mode } } });
   }
-  for (const [speed, slabel] of [[.35, '0.35×'], [.5, '0.5×'], [.75, '0.75×'], [1.25, '1.25×'], [1.75, '1.75×'], [2.5, '2.5×']]) {
-    for (const target of [400, 1500]) {
-      action('bot', 'IA du bot', `Bot ${slabel} · cible ${target} m`,
-        `Duel direct, vitesse ${slabel}, le bot termine à ${target} m.`,
-        { do: 'cheat', payload: { action: 'queue-bot', mode: 'normal', botRating: 1500, botSpeed: speed, botTarget: target, winsRequired: 1, instant: true } });
-    }
+  for (const name of ['Nova', 'Echo', 'Mako', 'Rook', 'Vega', 'Kite', 'Onyx', 'Lumen']) {
+    action('bot', 'Auto-Bot nommé', `${name} · Auto-Bot`,
+      `L’auto-bot prend le compte et enchaîne les victoires contre ${name}, sans toucher au clavier.`,
+      { do: 'special', payload: { auto: { rating: 1800, mode: 'normal', name } } });
   }
-  for (const name of ['Nova', 'Echo', 'Mako', 'Rook', 'Vega', 'Kite', 'Onyx', 'Lumen', 'Flux', 'Sable']) {
-    action('bot', 'Bots nommés', `${name} te défie`,
-      `Duel direct contre ${name}, un bot de 1800 Elo.`,
-      { do: 'cheat', payload: { action: 'queue-bot', mode: 'normal', botName: name, botRating: 1800, winsRequired: 1, instant: true } });
+  for (const [speed, slabel] of [[.5, '0,5×'], [1, '1×'], [1.5, '1,5×'], [2.5, '2,5×']]) for (const target of [500, 1500, 5000]) {
+    action('bot', 'Auto-Bot · réglages', `IA ${slabel} · cible ${target} m`,
+      `L’auto-bot enchaîne les duels avec une IA à ${slabel} qui termine à ${target} m.`,
+      { do: 'special', payload: { auto: { rating: 1500, mode: 'normal', botSpeed: speed, target } } });
   }
   const botControls = [
     ['Gagner le duel', 'Termine le match actif en victoire.', { do: 'cheat', payload: { action: 'win' } }],
@@ -64,6 +64,14 @@
     ['Code source', 'Ouvre le dépôt GitHub du projet.', { do: 'url', payload: 'https://github.com/reverse-surfers/reverse-surfers' }],
   ];
   botControls.forEach(([name, desc, run]) => action('bot', 'Contrôles', name, desc, run));
+
+  // ------------------------------------------------------------------ World: 26 speed presets
+  // The game page scales performance.now in its own iframe: Unity's frame delta changes at once, so 0.5× is real slow
+  // motion and 2× is real fast-forward without a C# method. The slider at the top of the menu is the continuous control.
+  const SPEEDS = [.1, .2, .25, .3, .4, .5, .6, .75, .8, .9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4, 5, 6, 7.5, 8, 10];
+  for (const speed of SPEEDS) action('world', 'Vitesse du jeu', `Vitesse ${String(speed).replace('.', ',')}×`,
+    `Règle l’horloge du jeu à ${speed}× : ${speed < 1 ? 'ralenti réel' : speed === 1 ? 'vitesse normale' : 'accélération réelle'}.`,
+    { do: 'speed', payload: speed });
 
   // ------------------------------------------------------------------ World: 60 palettes
   const THEMES = [

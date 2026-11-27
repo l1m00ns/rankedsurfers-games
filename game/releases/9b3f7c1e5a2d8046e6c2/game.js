@@ -9,7 +9,7 @@ import { saveReplay, listReplays } from './replays.js';
 // The game-file hash (wh): hashes the wasm bytes the loader hands to Unity and passes the hash to the game, which seals
 // it into every ranked frame. Same module and call as the live game page (seal/page/game-wh.patch.txt).
 const startupProfile = { attach() { } };   // release: storm.html hashes the game file and hands it over on 'go'
-const GAME_PAGE = '/game/releases/4f7c1a9e2b6d8035c1e2/storm.html';
+const GAME_PAGE = '/game/releases/9b3f7c1e5a2d8046e6c2/storm.html';
 // release: the page-integrity stamp runs in storm.html (the game alone in its document, as arena.html)
 // Capturing the mouse (the lobby's look-around). A browser refuses to capture it again for about a second after the
 // player let it go with Esc. The game asked anyway, the refusal went unanswered, and Unity put up an error box
@@ -47,7 +47,7 @@ function rememberSamples(gl) {
   canvas.addEventListener('webglcontextlost', () => known.clear()); canvas.addEventListener('webglcontextrestored', () => known.clear());
 }
 if (typeof canvas.getContext === 'function') { const real = canvas.getContext.bind(canvas); let done = null; canvas.getContext = (type, attributes) => { const gl = real(type, attributes); if (gl && gl !== done && /^webgl/.test(type) && !new URLSearchParams(location.search).has('asksamples')) { done = gl; try { rememberSamples(gl); } catch (e) { console.warn(e); } } return gl; }; }
-const G = window.__game = { instance: null, ready: false, meters: 0, inRun: false, onEnd: null, saved: Promise.resolve(null), generation: 0 };
+const G = window.__game = { instance: null, ready: false, meters: 0, inRun: false, onEnd: null, saved: Promise.resolve(null), generation: 0, timeScale: 1 };
 let finishTimer = 0, fallbackTimer = 0;
 function cancelRunCallbacks() { clearTimeout(finishTimer); clearTimeout(fallbackTimer); G.generation++; }
 function recordDistance() {
@@ -63,6 +63,8 @@ function beginRun() {
 }
 
 const send = obj => { try { G.instance && canvas.contentWindow.postMessage(Object.assign({ source: 'ranked-site' }, obj), location.origin); } catch (e) { console.warn(e); } };   // release: through the game page, as live (its honeypots see every command)
+// The cheat menu's speed slider: storm.html scales performance.now in its iframe, which changes Unity's frame delta.
+G.speed = (value) => { const v = Math.max(.1, Math.min(10, Number(value) || 1)); G.timeScale = v; send({ type: 'time-scale', value: v }); return v; };
 const wearMsg = (method, value) => { try { G.instance && G.instance.SendMessage('Saturn cape preview installer', method, String(value)); } catch (e) { console.warn(e); } };
 
 // A run on a seed (a match round, or a practice free run): a new random seed each time, and the game sends a frame about
@@ -307,7 +309,7 @@ canvas.addEventListener('load', () => {
   // resolves must show the error card instead of a loading bar forever.
   const watchdog = setTimeout(() => { if (!G.ready) loadFailed(new Error('Game readiness timed out')); }, 90000);
   page.ready.then(inst => {
-    G.instance = window.__unity = inst; G.resolution(G.resMode || 'auto', G.resPercent);
+    G.instance = window.__unity = inst; G.resolution(G.resMode || 'auto', G.resPercent); if (G.timeScale !== 1) G.speed(G.timeScale);
     if (loadedAt) ready();
   }, (e) => { clearTimeout(watchdog); loadFailed(e); });
 });

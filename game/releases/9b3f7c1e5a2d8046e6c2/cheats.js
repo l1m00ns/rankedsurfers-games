@@ -10,10 +10,29 @@
   const root = document.documentElement;
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const speedLabel = v => String(Math.round(Number(v) * 100) / 100).replace('.', ',') + '×';
   let box = null, lab = null, busy = false, toastTimer = 0;
   let state = { active: [], tab: 'bot', q: '', onlyActive: false };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(s.active)) state.active = s.active.filter(id => BY_ID.has(id)); state.tab = ['bot', 'world', 'all'].includes(s.tab) ? s.tab : 'bot'; } catch (e) { }
   const active = new Set(state.active);
+
+  // ---------------------------------------------------------------- auto-bot state
+  const AUTO_KEY = 'rs-autobot-v2';
+  const AUTO_DEFAULT = { on: false, rating: 1800, mode: 'normal', name: '', botSpeed: 1.2, target: 5000, interval: 1000, limit: 0, wins: 0, last: '' };
+  let auto = { ...AUTO_DEFAULT };
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTO_KEY) || '{}');
+    if (saved && typeof saved === 'object') for (const k of Object.keys(AUTO_DEFAULT)) if (saved[k] !== undefined) auto[k] = saved[k];
+  } catch (e) { }
+  auto.on = !!auto.on;
+  auto.rating = [600, 900, 1200, 1800, 2500, 3200].includes(Number(auto.rating)) ? Number(auto.rating) : 1800;
+  auto.mode = ['normal', 'blitz', 'coins'].includes(auto.mode) ? auto.mode : 'normal';
+  auto.botSpeed = Math.max(.1, Math.min(3, Number(auto.botSpeed) || 1.2));
+  auto.target = Math.max(0, Math.min(50000, Number(auto.target) || 0));
+  auto.interval = Math.max(600, Math.min(15000, Number(auto.interval) || 1000));
+  auto.wins = Math.max(0, Number(auto.wins) || 0);
+  auto.limit = Math.max(0, Number(auto.limit) || 0);
+  let autoTimer = 0, autoBusy = false, autoBadge = null;
 
   // ---------------------------------------------------------------- effects
   function fxHost() {
@@ -87,6 +106,7 @@
       if (f.do === 'bot-options') return doCheat({ ...f, payload: { action: 'bot-options', ...f.payload } });
       if (f.do === 'panel') { close(); setTimeout(() => window.__menu?.openPanel?.(f.payload), 120); return 'Ouverture…'; }
       if (f.do === 'pref') { window.__keys?.set?.(f.payload.key, f.payload.value); return `${f.payload.key} = ${String(f.payload.value)}`; }
+      if (f.do === 'speed') return setSpeed(f.payload);
       if (f.do === 'game') { const fn = window.__game?.[f.payload.method]; if (typeof fn !== 'function') throw new Error('Le jeu n’est pas encore prêt.'); fn(f.payload.value); return `${f.payload.method}(${String(f.payload.value)})`; }
       if (f.do === 'sound') { return doSound(f.payload); }
       if (f.do === 'url') { window.open(f.payload, '_blank', 'noopener'); return 'Lien ouvert.'; }
@@ -120,6 +140,23 @@
     throw new Error('Son inconnu.');
   }
   async function doSpecial(id) {
+    if (id && typeof id === 'object') {
+      if (id.auto) return startAutoPreset(id.auto);
+      if (id.autoLimit !== undefined) {
+        auto.limit = Math.max(0, Math.min(999, Number(id.autoLimit) || 0));
+        auto.on = true; auto.wins = 0; autoSave(); autoSchedule(50); autoUI();
+        return auto.limit ? `Auto-Bot : objectif ${auto.limit} victoires.` : 'Auto-Bot : objectif illimité.';
+      }
+      if (id.autoInterval !== undefined) {
+        auto.interval = Math.max(600, Math.min(15000, Number(id.autoInterval) || 1600));
+        auto.on = true; autoSave(); autoSchedule(50); autoUI();
+        return `Auto-Bot : un match toutes les ${auto.interval} ms.`;
+      }
+      throw new Error('Option Auto-Bot inconnue.');
+    }
+    if (id === 'auto-toggle') return setAuto(!auto.on);
+    if (id === 'auto-stop') return setAuto(false);
+    if (id === 'auto-status') return `Auto-Bot ${auto.on ? 'ON' : 'OFF'} · ${auto.wins} victoires · ${auto.rating} Elo · ${auto.mode} · ${auto.last || 'aucun coup joué'}.`;
     if (id === 'toggle-pack') {
       if (!window.__sfx) throw new Error('Pack Wav indisponible.');
       window.__sfx.enabled = !window.__sfx.enabled;
@@ -146,6 +183,99 @@
     if (id === 'reset') { resetAll(); return 'Cheats réinitialisés.'; }
     if (id === 'close') { close(); return 'Menu fermé.'; }
     throw new Error('Action spéciale inconnue.');
+  }
+
+  // ---------------------------------------------------------------- auto-bot loop
+  function autoSave() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(auto)); } catch (e) { } }
+  function autoUI() {
+    if (!document.body) return;
+    if (!autoBadge) {
+      autoBadge = el('button', 'rs-auto-badge');
+      autoBadge.type = 'button'; autoBadge.title = 'Ouvrir le menu Secret Surf';
+      autoBadge.addEventListener('click', () => open());
+      document.body.appendChild(autoBadge);
+    }
+    autoBadge.hidden = !auto.on;
+    autoBadge.innerHTML = `<b>⚡ AUTO-BOT</b><span>${auto.on ? 'ON' : 'OFF'} · ${auto.wins} win${auto.wins === 1 ? '' : 's'}</span>`;
+    if (!box) return;
+    const toggle = box.querySelector('[data-auto-toggle]');
+    if (toggle) { toggle.classList.toggle('on', auto.on); const state = toggle.querySelector('[data-auto-state]'); if (state) state.textContent = auto.on ? 'ON' : 'OFF'; }
+    const info = box.querySelector('[data-auto-info]');
+    if (info) info.textContent = auto.on ? `${auto.wins} victoires · ${auto.rating} Elo · ${auto.mode}${auto.name ? ' · ' + auto.name : ''}${auto.last ? ' · ' + auto.last : ''}` : (auto.last || 'Prêt à jouer à ta place');
+    const slider = box.querySelector('[data-speed]');
+    const label = box.querySelector('[data-speed-val]');
+    if (slider && label) {
+      let v = 1; try { v = Number(localStorage.getItem('rs-game-speed')) || 1; } catch (e) { }
+      if (document.activeElement !== slider) slider.value = String(v);
+      label.textContent = speedLabel(v);
+    }
+  }
+  function autoSchedule(ms) {
+    clearTimeout(autoTimer); autoTimer = 0;
+    if (!auto.on) return;
+    autoTimer = setTimeout(autoTick, Math.max(50, Number(ms) || auto.interval));
+  }
+  async function autoTick() {
+    autoTimer = 0;
+    if (!auto.on) return;
+    if (auto.limit > 0 && auto.wins >= auto.limit) { auto.on = false; auto.last = `Objectif ${auto.limit} victoires atteint`; autoSave(); autoUI(); return; }
+    if (!window.__menu?.ME?.id) { auto.last = 'Connexion requise'; autoUI(); autoSchedule(5000); return; }
+    if (autoBusy) { autoSchedule(700); return; }
+    autoBusy = true;
+    try {
+      const info = await call('match-info');
+      if (!info.match) {
+        await call('queue-bot', { mode: auto.mode === 'blitz' ? 'blitz' : auto.mode === 'coins' ? 'coins' : 'normal', botRating: auto.rating, botSpeed: auto.botSpeed, botTarget: auto.target, botName: auto.name || undefined, winsRequired: 1, instant: true });
+        auto.last = 'Match créé';
+      } else {
+        await call('win');
+        auto.wins++;
+        auto.last = `Victoire #${auto.wins}`;
+        autoSave();
+      }
+    } catch (e) { auto.last = e.message || 'Erreur'; }
+    finally { autoBusy = false; autoUI(); autoSchedule(auto.interval); }
+  }
+  function setAuto(on) {
+    auto.on = !!on;
+    if (auto.on) { if (auto.limit > 0 && auto.wins >= auto.limit) auto.wins = 0; autoSave(); autoSchedule(50); }
+    else { clearTimeout(autoTimer); autoTimer = 0; autoSave(); }
+    autoUI();
+    return auto.on ? `Auto-Bot ON · ${auto.rating} Elo · ${auto.mode}` : `Auto-Bot OFF · ${auto.wins} victoires`;
+  }
+  function startAutoPreset(p) {
+    if (p && typeof p === 'object') {
+      const preset = p.rating !== undefined || p.mode !== undefined;
+      if (p.rating !== undefined) auto.rating = Math.max(100, Math.min(5000, Number(p.rating) || 1800));
+      if (p.mode !== undefined) auto.mode = ['normal', 'blitz', 'coins'].includes(p.mode) ? p.mode : 'normal';
+      if (p.name !== undefined) auto.name = String(p.name || '');
+      else if (preset) auto.name = '';
+      if (p.botSpeed !== undefined) auto.botSpeed = Math.max(.1, Math.min(3, Number(p.botSpeed) || 1.2));
+      else if (preset) auto.botSpeed = 1.2;
+      if (p.target !== undefined) auto.target = Math.max(0, Math.min(50000, Number(p.target) || 0));
+      else if (preset) auto.target = 5000;
+      if (p.interval !== undefined) auto.interval = Math.max(600, Math.min(15000, Number(p.interval) || 1000));
+    }
+    auto.on = true;
+    if (auto.limit > 0 && auto.wins >= auto.limit) auto.wins = 0;
+    autoSave(); autoSchedule(50); autoUI();
+    return `Auto-Bot ON · ${auto.rating} Elo · ${auto.mode}${auto.name ? ' · ' + auto.name : ''}`;
+  }
+  function setSpeed(v) {
+    const value = Math.max(.1, Math.min(10, Number(v) || 1));
+    try { localStorage.setItem('rs-game-speed', String(value)); } catch (e) { }
+    try { window.__game?.speed?.(value); } catch (e) { console.warn(e); }
+    if (box) {
+      const slider = box.querySelector('[data-speed]'); if (slider) slider.value = String(value);
+      const label = box.querySelector('[data-speed-val]'); if (label) label.textContent = speedLabel(value);
+    }
+    return `Vitesse du jeu : ${speedLabel(value)}.`;
+  }
+  function applySavedSpeed(tries = 48) {
+    let value = 1; try { value = Number(localStorage.getItem('rs-game-speed')) || 1; } catch (e) { }
+    if (Math.abs(value - 1) < .001) return;
+    if (window.__game?.instance) { try { window.__game.speed(value); } catch (e) { } return; }
+    if (tries > 0) setTimeout(() => applySavedSpeed(tries - 1), 500);
   }
 
   // ---------------------------------------------------------------- features
@@ -178,9 +308,14 @@
     box.innerHTML = `<div class="cheat-backdrop" data-cheat-close></div>
       <section class="cheat-panel" role="dialog" aria-modal="true" aria-label="Menu secret Reverse Surfers">
         <header class="chat-head">
-          <div class="chat-brand"><span class="chat-key">²</span><div><b>SECRET SURF</b><small>Reverse Surfers · <span data-cheat-count>${FEATURES.length}</span> fonctions locales</small></div></div>
+          <div class="chat-brand"><span class="chat-key">²</span><div><b>SECRET SURF</b><small>Reverse Surfers · <span data-cheat-count>${FEATURES.length}</span> cheats · auto-bot & vitesse</small></div></div>
           <div class="chat-head-r"><span class="chat-pack" data-pack-state></span><button class="chat-x" data-cheat-close aria-label="Fermer">×</button></div>
         </header>
+        <div class="chat-auto">
+          <button class="chat-auto-btn" data-auto-toggle type="button" title="Le bot joue à ta place"><span class="chat-auto-dot"></span><b>AUTO-BOT</b><em data-auto-state>OFF</em></button>
+          <span class="chat-auto-info" data-auto-info>Prêt à jouer à ta place</span>
+          <label class="chat-speed"><span>VITESSE</span><input data-speed type="range" min="0.1" max="10" step="0.05" value="1"><b data-speed-val>1×</b></label>
+        </div>
         <div class="chat-tools">
           <div class="chat-tabs" role="tablist">
             <button data-tab="bot" role="tab">Bot <i>${count('bot')}</i></button>
@@ -193,14 +328,17 @@
         <div class="chat-body" data-cheat-body>${tabSections()}<p class="chat-empty" data-empty hidden>Aucun résultat. Essaie un autre mot ou l’onglet Tout.</p></div>
         <footer class="chat-foot">
           <p class="chat-log" data-cheat-log></p>
-          <div class="chat-foot-r"><span>Tout est appliqué en local.</span><button class="chat-reset" data-reset>Réinitialiser</button><button class="chat-done" data-cheat-close>Fermer</button></div>
+          <div class="chat-foot-r"><span>Auto-bot + vitesse · 300 cheats.</span><button class="chat-reset" data-reset>Réinitialiser</button><button class="chat-done" data-cheat-close>Fermer</button></div>
         </footer>
       </section>`;
     document.body.appendChild(box);
     requestAnimationFrame(() => box.classList.add('on'));
     state.q = '';
     box.addEventListener('click', onClick);
-    box.addEventListener('input', e => { if (e.target.matches('[data-q]')) { state.q = e.target.value; state.onlyActive = false; applyFilter(); } });
+    box.addEventListener('input', e => {
+      if (e.target.matches('[data-speed]')) { setSpeed(e.target.value); return; }
+      if (e.target.matches('[data-q]')) { state.q = e.target.value; state.onlyActive = false; applyFilter(); }
+    });
     box.querySelector('[data-q]')?.focus({ preventScroll: true });
     applyTabs(); applyFilter(); updateChrome();
   }
@@ -208,6 +346,7 @@
   function toggle() { box ? close() : open(); }
 
   function onClick(e) {
+    if (e.target.closest('[data-auto-toggle]')) { toast(setAuto(!auto.on)); return; }
     if (e.target.closest('[data-cheat-close]')) return close();
     if (e.target.closest('[data-reset]')) { resetAll(); toast('Cheats réinitialisés.'); return; }
     if (e.target.closest('[data-clear-q]')) { const q = box.querySelector('[data-q]'); if (q) { q.value = ''; state.q = ''; applyFilter(); q.focus(); } return; }
@@ -263,6 +402,7 @@
   function renderCards() { if (!box) return; box.querySelector('[data-cheat-body]').innerHTML = tabSections(); applyTabs(); applyFilter(); }
   function updateChrome() {
     if (!box) return;
+    autoUI();
     const n = box.querySelector('[data-active-count]'); if (n) n.textContent = active.size;
     const pack = box.querySelector('[data-pack-state]');
     if (pack) {
@@ -384,12 +524,30 @@
   .chat-lab-list button:hover{background:#fff;border-color:rgba(241,173,37,.55)}
   .chat-lab-list span{font:800 10.5px/1.2 var(--text,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-lab-list small{grid-column:1;color:#8aa2b8;font:500 8.5px/1.2 var(--text,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-lab-list i{grid-column:2;grid-row:1/3;align-self:center;color:#b48a2d;font-style:normal;font-size:11px}
   .chat-lab-note{margin:0;padding:8px 20px 13px;color:#7c96ae;font:600 9.5px/1.3 var(--text,system-ui)}
+  .chat-auto{display:flex;align-items:center;gap:10px;padding:0 22px 12px;flex-wrap:wrap;flex:none}
+  .chat-auto-btn{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(230,80,40,.25);background:linear-gradient(150deg,rgba(255,245,235,.9),rgba(255,225,205,.7));color:#8a2d0c;font:800 10px/1 var(--text,system-ui);letter-spacing:.06em;cursor:pointer;transition:.15s}
+  .chat-auto-btn:hover{transform:translateY(-1px);background:#fff}
+  .chat-auto-btn.on{border-color:rgba(255,90,40,.55);background:linear-gradient(150deg,#ff9a3d,#ef5a23);color:#fff;box-shadow:0 6px 16px rgba(239,90,35,.28)}
+  .chat-auto-btn em{font-style:normal;font:800 9px/1 var(--text);padding:3px 5px;border-radius:5px;background:rgba(255,255,255,.45);color:inherit}
+  .chat-auto-dot{width:7px;height:7px;border-radius:50%;background:#ef5a23;box-shadow:0 0 0 3px rgba(239,90,35,.14)}
+  .chat-auto-btn.on .chat-auto-dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25);animation:rs-auto-pulse 1.1s infinite}
+  .chat-auto-info{font:600 10px/1.3 var(--text);color:#7b5a3f;min-width:140px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-speed{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;border-radius:12px;border:1px solid rgba(24,78,140,.13);background:rgba(255,255,255,.55);font:800 9px/1 var(--text);letter-spacing:.08em;color:#52779e}
+  .chat-speed input{width:110px;accent-color:#ef5a23;cursor:pointer}
+  .chat-speed b{font:800 10px/1 var(--text);color:#16395f;min-width:34px;text-align:right}
+  .rs-auto-badge{position:fixed;right:16px;top:82px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(255,110,50,.55);border-radius:12px;background:linear-gradient(150deg,#ff9a3d,#ef5a23);color:#fff;box-shadow:0 8px 22px rgba(239,90,35,.3);font:800 9px/1 var(--text,system-ui);letter-spacing:.04em;cursor:pointer}
+  .rs-auto-badge[hidden]{display:none!important}
+  .rs-auto-badge b{font-size:10px;letter-spacing:.06em}
+  .rs-auto-badge span{font:700 9px/1 var(--text);opacity:.9}
+  @keyframes rs-auto-pulse{50%{opacity:.45}}
   @media(max-width:900px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))}.chat-lab-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:620px){.cheat-wrap{padding:0}.cheat-panel{width:100vw;height:100vh;max-height:none;border-radius:0;border:0}.chat-head{padding:14px 14px 9px}.chat-brand b{font-size:20px}.chat-tools{padding:0 14px 9px;gap:6px}.chat-tabs{order:1}.chat-filter{order:2;margin-left:auto}.chat-search{order:3;flex-basis:100%}.chat-body{padding:0 14px 10px}.cg{grid-template-columns:1fr}.chat-foot{padding:8px 14px 12px;flex-wrap:wrap}.chat-log{max-width:100%;flex-basis:100%;order:2}.chat-foot-r{margin-left:0;order:1;width:100%;justify-content:flex-end}.chat-lab-list{grid-template-columns:1fr}.chat-lab-tools{flex-wrap:wrap;padding:0 12px 8px}.chat-lab-tools select{max-width:none;width:100%}}
+  @media(max-width:620px){.cheat-wrap{padding:0}.cheat-panel{width:100vw;height:100vh;max-height:none;border-radius:0;border:0}.chat-head{padding:14px 14px 9px}.chat-brand b{font-size:20px}.chat-tools{padding:0 14px 9px;gap:6px}.chat-tabs{order:1}.chat-filter{order:2;margin-left:auto}.chat-search{order:3;flex-basis:100%}.chat-body{padding:0 14px 10px}.cg{grid-template-columns:1fr}.chat-foot{padding:8px 14px 12px;flex-wrap:wrap}.chat-log{max-width:100%;flex-basis:100%;order:2}.chat-foot-r{margin-left:0;order:1;width:100%;justify-content:flex-end}.chat-lab-list{grid-template-columns:1fr}.chat-lab-tools{flex-wrap:wrap;padding:0 12px 8px}.chat-lab-tools select{max-width:none;width:100%}.chat-auto{padding:0 14px 9px;gap:7px}.chat-auto-info{order:3;flex-basis:100%;min-width:0}.chat-speed{flex:1;justify-content:flex-end}.chat-speed input{width:80px}.rs-auto-badge{top:66px;right:10px}}
   @media(max-height:560px){.chat-brand small{display:none}.cheat-panel{height:100vh;border-radius:0}.chat-head{padding-top:9px}}
   @media(prefers-reduced-motion:reduce){.cheat-panel,.cheat-backdrop,.chat-lab{transition:none}}
   `;
   document.head.appendChild(style);
-  restore(); updateChrome();
-  window.__reverseCheats = { open, close, toggle, call, reset: resetAll, get active() { return [...active]; }, features: FEATURES, count: FEATURES.length };
+  restore(); updateChrome(); autoUI();
+  applySavedSpeed();
+  if (auto.on) setTimeout(() => { if (auto.on) autoSchedule(100); }, 1800);
+  window.__reverseCheats = { open, close, toggle, call, reset: resetAll, get active() { return [...active]; }, features: FEATURES, count: FEATURES.length, get auto() { return { ...auto }; }, setAuto, speed: setSpeed, startAuto: startAutoPreset };
 })();
