@@ -14,8 +14,10 @@ Everything here is static. There is no framework and no runtime dependency.
    - build command: `node scripts/build-config.mjs`
    - output directory: `.`
    - COOP/COEP headers for Unity, immutable cache for `/game/releases/`.
-4. Optional: set `RS_API_BASE` to the Render URL (`https://rankedsurfers-backend.onrender.com`
-   by default). Redeploy after changing it.
+4. **Required:** set `RS_API_BASE` to the Render service origin in
+   **Settings → Environment Variables** (Production and Preview), e.g.
+   `https://rankedsurfers-backend.onrender.com`. The build fails with an explicit
+   message if it is missing; redeploy after changing it.
 5. In Render, set `RS_PUBLIC_ORIGIN` to the Vercel production URL so credentialed CORS and
    the service landing JSON point at the right site.
 
@@ -24,7 +26,7 @@ Everything here is static. There is no framework and no runtime dependency.
 | Page host | API |
 | --- | --- |
 | `localhost`, `127.0.0.1`, `*.local` | same origin (the all-in-one local server) |
-| anything else | `PROD`, i.e. the Render URL baked by `RS_API_BASE` |
+| anything else | the Render URL baked by `RS_API_BASE` (build fails if unset) |
 
 All HTTP calls go through `api.js` (or `RS_URL(path)` for the few direct fetches) and both
 WebSockets through `RS_WS_URL(path)`. The backend must run with `RS_CROSS_SITE=1`, otherwise
@@ -74,8 +76,13 @@ serves the site and the API from the same origin, no config needed.
 
 ```bash
 npm run check     # syntax of the config + build script
-npm run build     # rewrites deploy-config.js and the game CSP
+RS_API_BASE=https://api.example.com npm run build   # Vercel build
+RS_ALLOW_SAME_ORIGIN=1 npm run build                # same-origin only
 ```
+
+The deployed API has a 10 s request timeout and the loading picture gives the
+lobby at most 8 s after the game is built (30 s absolute), so a sleeping or
+unreachable backend opens the menu instead of freezing at 97 %.
 
 ## Licence
 

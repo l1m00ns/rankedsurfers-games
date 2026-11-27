@@ -2,15 +2,34 @@
  *
  *   RS_API_BASE=https://api.example.com npm run build
  *
- * Rewrites the production API origin in deploy-config.js and extends the game
- * page CSP so the Unity document may reach the API and its WebSocket.
+ * RS_API_BASE is REQUIRED on Vercel: this static site has no API of its own.
+ * Set it in Project -> Settings -> Environment Variables (Production and
+ * Preview), then redeploy. For a same-origin build (the all-in-one server),
+ * set RS_ALLOW_SAME_ORIGIN=1 instead.
+ *
+ * Rewrites the API origin in deploy-config.js and extends the game page CSP so
+ * the Unity document may reach the API and its WebSocket.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_BASE = 'https://rankedsurfers-backend.onrender.com';
-const base = String(process.env.RS_API_BASE ?? DEFAULT_BASE).trim().replace(/\/+$/, '');
-
+const allowSameOrigin = /^(1|true|yes)$/i.test(String(process.env.RS_ALLOW_SAME_ORIGIN || ''));
+const raw = String(process.env.RS_API_BASE || '').trim();
+if (!raw && !allowSameOrigin) {
+  console.error([
+    '',
+    'RS_API_BASE is missing.',
+    'This frontend is static: it needs the URL of the Render backend.',
+    '',
+    '  Vercel -> Project -> Settings -> Environment Variables',
+    '  RS_API_BASE = https://<your-service>.onrender.com',
+    '',
+    'Then redeploy. For a same-origin build only, set RS_ALLOW_SAME_ORIGIN=1.',
+    '',
+  ].join('\n'));
+  process.exit(1);
+}
+const base = raw.replace(/\/+$/, '');
 if (base && !/^https?:\/\/[^/]+$/i.test(base)) {
   console.error(`RS_API_BASE must be an origin like https://api.example.com (got "${base}")`);
   process.exit(1);

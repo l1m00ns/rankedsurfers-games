@@ -37,6 +37,8 @@ export function createApi(options = {}) {
   const extra = options.headers || {};
   const listeners = {};
   let shopRotation = SHOP_ROTATION;
+  // A dead or sleeping backend must never freeze the page: every request gives up.
+  const timeoutMs = Number(options.timeoutMs ?? globalThis.RS_API_TIMEOUT_MS ?? 10000);
 
   function emit(kind, err) { for (const fn of listeners[kind] || []) { try { fn(err); } catch (e) { console.warn(e); } } }
 
@@ -44,13 +46,20 @@ export function createApi(options = {}) {
     const headers = { 'X-Ranked-Release': RELEASE, ...extra };
     if (shop) headers['X-Ranked-Shop'] = shopRotation;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    let r;
+    let r, timer = 0, limit = null;
     try {
-      r = await doFetch(base + path, { method, signal, credentials: base ? 'include' : 'same-origin', cache: 'no-store', headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      limit = new AbortController();
+      timer = setTimeout(() => limit.abort(), timeoutMs);
+      const merged = signal && typeof AbortSignal !== 'undefined' && AbortSignal.any
+        ? AbortSignal.any([signal, limit.signal]) : limit.signal;
+      r = await doFetch(base + path, { method, signal: merged, credentials: base ? 'include' : 'same-origin', cache: 'no-store', headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch (e) {
-      const err = new ApiError('No connection. Check your internet and try again.', 0);
+      const timedOut = !!limit && limit.signal.aborted;
+      const err = new ApiError(timedOut ? 'The server is not responding. Try again in a moment.' : 'No connection. Check your internet and try again.', 0);
       if (!quiet) emit('down', err);
       throw err;
+    } finally {
+      clearTimeout(timer);
     }
     let data = null;
     const text = await r.text();

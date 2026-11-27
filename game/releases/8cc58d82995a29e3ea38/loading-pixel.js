@@ -31,7 +31,10 @@ function pixelLoading(cv, opt) {
   let shown = -1, from = 0, to = -1, at = 0, dur = 0, curve = null;
   // the box: every art pixel is k device pixels (a whole number), the short side about 180 art pixels
   function fit() {
-    const box = cv.parentElement, w = (box && box.clientWidth) || innerWidth, h = (box && box.clientHeight) || innerHeight, r = devicePixelRatio || 1;
+    // The picture always covers the viewport (menu #intro, game #loading), so
+    // use the viewport size: reading clientWidth here forced layout before the
+    // page finished loading and made Firefox warn about a flash of unstyled content.
+    const w = innerWidth, h = innerHeight, r = devicePixelRatio || 1;
     const wd = Math.round(w * r), hd = Math.round(h * r), k = Math.max(1, Math.round(Math.min(wd, hd) / 180));
     LW = Math.max(120, Math.ceil(wd / k)); LH = Math.max(120, Math.ceil(hd / k)); HOR = Math.round(LH * .74);
     cv.width = LW; cv.height = LH; const left = Math.round((wd - LW * k) / 2) / r, top = Math.round((hd - LH * k) / 2) / r;

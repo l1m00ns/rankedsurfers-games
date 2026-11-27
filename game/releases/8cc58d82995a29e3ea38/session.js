@@ -90,12 +90,17 @@ async function signedIn(me) {
 
 /** First load: the lobby's settings, then who you are (401: the sign-in page). */
 export async function start() {
-  try { S.config = await api.config(); setRanks(S.config.ranks, S.config.placements); } catch (e) { /* the menu still opens */ }
+  // Ask both at once: with a sleeping backend, two sequential 10 s timeouts would
+  // hold the loading screen for 20 s before it can show the menu.
+  const configP = api.config().then((c) => { if (c) { S.config = c; setRanks(c.ranks, c.placements); } }, () => null);
+  const meP = api.me().catch((e) => { if (e.status !== 401) say(e.message); return null; });
   refreshOnline(); refreshSeason();
   setInterval(refreshOnline, 60000); setInterval(refreshSeason, 300000);
-  let me = null;
-  try { me = await api.me(); } catch (e) { if (e.status !== 401) say(e.message); }
-  if (me) await signedIn(me); else if (S.signedIn !== false) { S.signedIn = false; S.emit('signed-out'); }
+  const [me] = await Promise.all([meP, configP]);
+  // 'ready' means "the first answer is in", not "every profile call finished":
+  // signedIn emits 'me' at once and refreshes the rest in the background.
+  if (me) signedIn(me).catch(() => {});
+  else if (S.signedIn !== false) { S.signedIn = false; S.emit('signed-out'); }
   S.ready = true; S.emit('ready');
 }
 

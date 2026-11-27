@@ -303,11 +303,13 @@ canvas.addEventListener('load', () => {
   const page = canvas.contentWindow && canvas.contentWindow.__rsGame;
   if (!page) return loadFailed(new Error('Game page unavailable'));
   page.onProgress(progress => { const label = document.querySelector('#intro .ld span'); if (label) label.textContent = progress < 1 ? 'Loading ' + Math.round(progress * 100) + '%' : 'Preparing your world'; });
+  // The watchdog starts here, not inside page.ready: a game page that never
+  // resolves must show the error card instead of a loading bar forever.
+  const watchdog = setTimeout(() => { if (!G.ready) loadFailed(new Error('Game readiness timed out')); }, 90000);
   page.ready.then(inst => {
     G.instance = window.__unity = inst; G.resolution(G.resMode || 'auto', G.resPercent);
     if (loadedAt) ready();
-    setTimeout(() => { if (!G.ready) loadFailed(new Error('Game readiness timed out')); }, 90000);
-  }, loadFailed);
+  }, (e) => { clearTimeout(watchdog); loadFailed(e); });
 });
 // quality: the render resolution is the game page's (QUALITY.md); keys.js applyQuality calls this
 G.resolution = (mode, percent) => { G.resMode = mode; if (percent !== undefined) G.resPercent = percent; try { canvas.contentWindow.postMessage({ source: 'ranked-site', type: 'resolution', mode, percent: G.resPercent }, location.origin); } catch (e) { } };   // percent: the Resolution setting (owner, 18 Nov)

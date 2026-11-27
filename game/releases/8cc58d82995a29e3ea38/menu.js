@@ -633,7 +633,14 @@ async function intro() {
     layout: (o) => { I.style.setProperty('--ld-words', o.wordsTop.toFixed(1) + 'px'); I.style.setProperty('--ld-art', o.art.toFixed(3) + 'px'); } });
   // 26 Nov (owner: the world popped in after the loading screen): the picture stays, at "Preparing your world", until the game
   // has drawn the world around the runner too (game.js G.drawn: at most 4 s after the game's ready)
-  const shown = gameReady.then(() => window.__game?.drawn?.());
+  // Never let a dead lobby hold the picture at 97 %: the game must be drawn,
+  // then the lobby gets 8 s; a 30 s absolute cap ends the wait whatever happens.
+  const drawn = () => Promise.resolve(window.__game?.drawn?.());
+  const shown = Promise.race([
+    gameReady.then(drawn),
+    buildReady.then(() => wait(8000)).then(drawn),
+    wait(30000).then(drawn),
+  ]);
   let ready = false; shown.then(() => { ready = true; });
   await wait(1000);
   if (!ready) { L.classList.add('on'); await shown; full(); await wait(250); }
@@ -642,7 +649,10 @@ async function intro() {
   root.classList.add('ready', 'build'); setTimeout(() => root.classList.remove('build'), 3200); placePill();
   setTimeout(() => { odometer($('#online'), S.online?.players || 0, { duration: 2000 }); if (ME.id) odometer($('#meelo'), ME.elo, { duration: 1800, delay: 200 }); }, 1000);
   const o = I.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: slow, fill: 'forwards' });
-  await o.finished; scene.stop(); I.remove();
+  // A hidden/background tab can leave animation.finished pending forever: never
+  // keep the overlay (and the menu under it) hostage to an animation.
+  await Promise.race([o.finished.catch(() => {}), wait(900)]);
+  scene.stop(); I.remove();
 }
 if (q.has('nointro')) { gameReady.then(() => { root.classList.add('ready'); placePill(); }); } else intro();   // R56: reduced motion gets the intro too (still), not an empty screen
 if (q.get('open')) gameReady.then(() => setTimeout(() => openPanel(q.get('open')), q.has('nointro') ? 300 : 1600));

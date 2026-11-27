@@ -3,16 +3,73 @@
 <head>
 <meta charset="utf-8">
 <base href="/game/releases/8cc58d82995a29e3ea38/">
-<script>(()=>{const run=async()=>{try{if(/(?:^|;\s*)rs_device=[a-f0-9]{64}(?:;|$)/.test(document.cookie))return;const n=navigator,s=screen,parts=[n.platform,n.language,(n.languages||[]).join(','),n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,s.width,s.height,s.colorDepth,devicePixelRatio,Intl.DateTimeFormat().resolvedOptions().timeZone];
-try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');parts.push(d?g.getParameter(d.UNMASKED_VENDOR_WEBGL):'',d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'',g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_VERTEX_ATTRIBS),g.getParameter(g.MAX_RENDERBUFFER_SIZE),(g.getSupportedExtensions()||[]).length);}}catch(e){}
-try{const c=document.createElement('canvas');c.width=260;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('ReverseSurfers 🏃 2026',2,2);x.fillStyle='rgba(102,204,0,.7)';x.font='18px Times';x.fillText('reversesurfers',4,28);parts.push(c.toDataURL());}catch(e){}
-try{const base=['monospace','sans-serif','serif'],fonts=['Arial','Verdana','Tahoma','Georgia','Courier New','Impact','Comic Sans MS','Trebuchet MS','Segoe UI','Roboto','Helvetica','Nunito','Ubuntu','Noto Sans'],sp=document.createElement('span');sp.style.cssText='position:absolute;left:-9999px;top:-9999px;font-size:72px;visibility:hidden';sp.textContent='mmmMMMwwwlli10';document.body.appendChild(sp);const w={};for(const b of base){sp.style.fontFamily=b;w[b]=sp.offsetWidth+'x'+sp.offsetHeight;}for(const f of fonts){let has=0;for(const b of base){sp.style.fontFamily='"'+f+'",'+b;if(sp.offsetWidth+'x'+sp.offsetHeight!==w[b]){has=1;break;}}parts.push(f+':'+has);}sp.remove();}catch(e){}
-const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(parts.join('|'))),hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');document.cookie='rs_device='+hex+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};if(document.body)run();else addEventListener('DOMContentLoaded',run);})();</script>
-<script>(()=>{const run=async()=>{try{const n=navigator,parts=['v2',n.platform,n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,Intl.DateTimeFormat().resolvedOptions().timeZone];
-try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g){const d=g.getExtension('WEBGL_debug_renderer_info');parts.push(d?g.getParameter(d.UNMASKED_VENDOR_WEBGL):'',d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'',g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_VERTEX_ATTRIBS),g.getParameter(g.MAX_RENDERBUFFER_SIZE),(g.getSupportedExtensions()||[]).length);}}catch(e){}
-try{const c=document.createElement('canvas');c.width=260;c.height=60;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,10,100,30);x.fillStyle='#069';x.fillText('ReverseSurfers 🏃 2026',2,2);x.fillStyle='rgba(102,204,0,.7)';x.font='18px Times';x.fillText('reversesurfers',4,28);parts.push(c.toDataURL());}catch(e){}
-try{const base=['monospace','sans-serif','serif'],fonts=['Arial','Verdana','Tahoma','Georgia','Courier New','Impact','Comic Sans MS','Trebuchet MS','Segoe UI','Roboto','Helvetica','Nunito','Ubuntu','Noto Sans'],sp=document.createElement('span');sp.style.cssText='position:absolute;left:-9999px;top:-9999px;font-size:72px;visibility:hidden';sp.textContent='mmmMMMwwwlli10';document.body.appendChild(sp);const w={};for(const b of base){sp.style.fontFamily=b;w[b]=sp.offsetWidth+'x'+sp.offsetHeight;}for(const f of fonts){let has=0;for(const b of base){sp.style.fontFamily='"'+f+'",'+b;if(sp.offsetWidth+'x'+sp.offsetHeight!==w[b]){has=1;break;}}parts.push(f+':'+has);}sp.remove();}catch(e){}
-const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(parts.join('|'))),hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');document.cookie='rs_device2='+hex+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};if(document.body)run();else addEventListener('DOMContentLoaded',run);})();</script>
+<script>
+(() => {
+  const run = () => {
+    try {
+      const has1 = /(?:^|;\s*)rs_device=[a-f0-9]{64}(?:;|$)/.test(document.cookie);
+      const has2 = /(?:^|;\s*)rs_device2=[a-f0-9]{64}(?:;|$)/.test(document.cookie);
+      if (has1 && has2) return;
+      const n = navigator, s = screen;
+      const base = [n.platform, n.language, (n.languages || []).join(','), n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, s.width, s.height, s.colorDepth, devicePixelRatio, Intl.DateTimeFormat().resolvedOptions().timeZone];
+      let gl = [];
+      try {
+        const c = document.createElement('canvas');
+        const g = c.getContext('webgl') || c.getContext('experimental-webgl');
+        if (g) {
+          const d = g.getExtension('WEBGL_debug_renderer_info');
+          gl = [d ? g.getParameter(d.UNMASKED_VENDOR_WEBGL) : '', d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : '', g.getParameter(g.MAX_TEXTURE_SIZE), g.getParameter(g.MAX_VERTEX_ATTRIBS), g.getParameter(g.MAX_RENDERBUFFER_SIZE), (g.getSupportedExtensions() || []).length];
+        }
+      } catch (e) { }
+      let paint = '';
+      try {
+        const c = document.createElement('canvas'); c.width = 260; c.height = 60;
+        const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '16px Arial';
+        x.fillStyle = '#f60'; x.fillRect(10, 10, 100, 30);
+        x.fillStyle = '#069'; x.fillText('ReverseSurfers 🏃 2026', 2, 2);
+        x.fillStyle = 'rgba(102,204,0,.7)'; x.font = '18px Times'; x.fillText('reversesurfers', 4, 28);
+        paint = c.toDataURL();
+      } catch (e) { }
+      let fonts = '';
+      try {
+        const families = ['Arial', 'Verdana', 'Tahoma', 'Georgia', 'Courier New', 'Impact', 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', 'Roboto', 'Helvetica', 'Nunito', 'Ubuntu', 'Noto Sans'];
+        const sp = document.createElement('span');
+        sp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;font-size:72px;visibility:hidden';
+        sp.textContent = 'mmmMMMwwwlli10';
+        document.body.appendChild(sp);
+        const w = {};
+        for (const b of ['monospace', 'sans-serif', 'serif']) { sp.style.fontFamily = b; w[b] = sp.offsetWidth + 'x' + sp.offsetHeight; }
+        const found = [];
+        for (const f of families) {
+          let has = 0;
+          for (const b of ['monospace', 'sans-serif', 'serif']) {
+            sp.style.fontFamily = '"' + f + '",' + b;
+            if (sp.offsetWidth + 'x' + sp.offsetHeight !== w[b]) { has = 1; break; }
+          }
+          found.push(f + ':' + has);
+        }
+        sp.remove();
+        fonts = found.join(',');
+      } catch (e) { }
+      const webgl = gl.join(',');
+      const v1 = base.concat([webgl, paint, fonts]).join('|');
+      const v2 = ['v2', n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, Intl.DateTimeFormat().resolvedOptions().timeZone, webgl, paint, fonts].join('|');
+      const hex = async (text) => {
+        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(b)).map((v) => v.toString(16).padStart(2, '0')).join('');
+      };
+      const set = (name, value) => { document.cookie = name + '=' + value + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
+      (async () => {
+        if (!has1) set('rs_device', await hex(v1));
+        if (!has2) set('rs_device2', await hex(v2));
+      })();
+    } catch (e) { }
+  };
+  if (document.readyState === 'complete') run();
+  else addEventListener('load', run, { once: true });
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#24195b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -21,7 +78,6 @@ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(parts.jo
 <meta name="description" content="Reverse Surfers is a free ranked 1v1 endless runner you play in your browser. Race a real opponent on the same track, climb the leaderboard and earn hats, capes and auras. No download.">
 <link rel="canonical" href="https://reversesurfers.local/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://reversesurfers.local/"><meta property="og:title" content="Reverse Surfers"><meta property="og:description" content="Free ranked 1v1 endless runner in your browser. Race a real opponent and climb the leaderboard."><meta property="og:image" content="https://reversesurfers.local/game-icon.png">
-
 
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="gx.css">
