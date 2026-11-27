@@ -31,7 +31,7 @@ api.on('update', () => S.emit('update', 'A new version is out. Reload the page t
 api.on('busy', (e) => say(e.message));
 api.on('down', (e) => say(e.message));
 
-const socket = S.socket = createLobbySocket();
+const socket = S.socket = createLobbySocket({ ticket: () => api.wsTicket() });
 socket.on('match', (m) => { if (m.match) { if (Number.isFinite(m.match.serverNow)) S.clockOffset = m.match.serverNow - Date.now(); S.emit('match', m.match); } });
 socket.on('match-chat', (m) => S.emit('match-chat', m));
 socket.on('social', () => { refreshFriends(); refreshNotes(); });

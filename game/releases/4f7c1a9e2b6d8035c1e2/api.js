@@ -91,6 +91,7 @@ export function createApi(options = {}) {
     login: (name, password) => post('/api/auth/login', { name, password }),
     logout: () => post('/api/auth/logout', {}),
     me: () => get('/api/me'),
+    wsTicket: () => get('/api/ws-ticket', { quiet: true }),   // 60 s ticket for the direct Render socket
     profile: () => get('/api/profile'),
     changePassword: (password) => post('/api/account/password', { password }),
     deleteAccount: (password, confirmation) => post('/api/account/delete', { password, confirmation }),

@@ -21,27 +21,24 @@ Everything here is static. There is no framework and no runtime dependency.
 5. In Render, set `RS_PUBLIC_ORIGIN` to the Vercel production URL so credentialed CORS and
    the service landing JSON point at the right site.
 
-`deploy-config.js` picks the API origin at runtime:
+`vercel.json` proxies `/api/*` to Render, so every HTTP call is same-origin and the
+`HttpOnly` session cookie is first-party in every browser. `deploy-config.js` uses the
+current origin for `RS_URL` / `api.js`; `RS_API_BASE` (required at build time) is the
+direct Render origin used for `/sfx` and the WebSocket.
 
-| Page host | API |
-| --- | --- |
-| `localhost`, `127.0.0.1`, `*.local` | same origin (the all-in-one local server) |
-| anything else | the Render URL baked by `RS_API_BASE` (build fails if unset) |
+| Page host | API | WebSocket and `/sfx` |
+| --- | --- | --- |
+| `localhost`, `127.0.0.1`, `*.local` | same origin (the all-in-one local server) | same origin |
+| anything else | same origin (`/api` rewrite) | the Render origin from `RS_API_BASE` |
 
-All HTTP calls go through `api.js` (or `RS_URL(path)` for the few direct fetches) and both
-WebSockets through `RS_WS_URL(path)`. The backend must run with `RS_CROSS_SITE=1`, otherwise
-the session cookie is `SameSite=Lax` and cross-site calls arrive signed out.
+Vercel does not relay the WebSocket `Upgrade` request, so the page asks
+`/api/ws-ticket` (same-origin, cookie-authenticated) and opens
+`wss://<render>/ws?ticket=...` directly. The ticket expires after 60 seconds and is
+signed with `RS_SECRET` (or a per-process secret when it is not set).
 
-### Custom domain (recommended for Safari/Firefox)
-
-Browsers that block third-party cookies need both apps on one registrable domain:
-
-- `game.example.com` → Vercel
-- `api.example.com` → Render
-- Vercel: `RS_API_BASE=https://api.example.com`
-- Render: `RS_ALLOWED_ORIGINS=https://game.example.com`, `RS_PUBLIC_ORIGIN=https://game.example.com`
-
-The cookie then belongs to `example.com` and is first-party.
+`RS_CROSS_SITE=1` is not needed for the Vercel deployment anymore; it remains useful for a
+direct cross-origin API client. Custom domains are optional: the session cookie never
+leaves the Vercel origin.
 
 ## Local run (split, two origins)
 
@@ -61,10 +58,10 @@ serves the site and the API from the same origin, no config needed.
 
 ## What is served
 
-- `index.html` — menu shell; scripts under `game/releases/8cc58d82995a29e3ea38/`.
-- `game/releases/8cc58d82995a29e3ea38/storm.html` + `storm-37ca5580b6005e46/` — Unity build
+- `index.html` — menu shell; scripts under `game/releases/4f7c1a9e2b6d8035c1e2/`.
+- `game/releases/4f7c1a9e2b6d8035c1e2/storm.html` + `storm-37ca5580b6005e46/` — Unity build
   (`game.data.unityweb`, wasm, bundles).
-- `game/releases/8cc58d82995a29e3ea38/audio/` — 8 UI sounds and `pack/` (12 run sounds).
+- `game/releases/4f7c1a9e2b6d8035c1e2/audio/` — 8 UI sounds and `pack/` (12 run sounds).
 - `sfx-manifest.json` — the 187 WAVs available in the Sound Lab, served by Render `/sfx/*`.
 - `watch.html` / `replay.html` — replay viewer.
 - `shop-checkout.html`, `support-checkout.html` — checkout shells (payments disabled).

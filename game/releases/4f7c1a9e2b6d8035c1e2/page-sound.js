@@ -163,7 +163,7 @@
     play: (name, opt = {}) => playPack(name, opt.rate || 1, opt.volume ?? 1),
     async preview(path, volume = .55) {
       ensure(); if (!ctx) return false;
-      try { const r = await fetch((window.RS_URL || (p => p))('/sfx/' + String(path).split('/').map(encodeURIComponent).join('/'))); if (!r.ok) return false; const b = await ctx.decodeAudioData(await r.arrayBuffer()); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = Math.max(0, Math.min(1, volume)) * volumeLevel(); s.connect(g); g.connect(ctx.destination); s.start(); return true; } catch { return false; }
+      try { const r = await fetch((window.RS_MEDIA_URL || window.RS_URL || (p => p))('/sfx/' + String(path).split('/').map(encodeURIComponent).join('/'))); if (!r.ok) return false; const b = await ctx.decodeAudioData(await r.arrayBuffer()); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = Math.max(0, Math.min(1, volume)) * volumeLevel(); s.connect(g); g.connect(ctx.destination); s.start(); return true; } catch { return false; }
     },
     manifest: () => fetch('/sfx-manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
     get enabled() { return packOn; },

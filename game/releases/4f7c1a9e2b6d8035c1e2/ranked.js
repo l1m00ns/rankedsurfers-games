@@ -65,6 +65,7 @@ export function runToken(store) {
 export function createRanked(o) {
   const { api, game } = o;
   const W = o.WebSocket || globalThis.WebSocket;
+  const getWsTicket = o.wsTicket || null;
   const wsUrl = o.wsUrl || ((p) => typeof globalThis.RS_WS_URL === 'function'
     ? globalThis.RS_WS_URL(p)
     : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + p);
@@ -212,9 +213,17 @@ export function createRanked(o) {
     if (room && room.id === v.id) return;
     closeRoom();
     const r = room = { id: v.id, ws: null, alive: true, timer: 0 };
-    const open = () => {
+    const open = async () => {
       if (!r.alive) return;
-      let ws; try { ws = new W(wsUrl(v.matchSocket), ...(o.wsArgs ? o.wsArgs() : [])); } catch (e) { r.timer = setTimeout(open, 3000); return; }
+      let ticket = '';
+      if (getWsTicket) {
+        try { const t = await getWsTicket(); ticket = typeof t === 'string' ? t : (t && t.ticket) || ''; }
+        catch (e) { if (r.alive) r.timer = setTimeout(open, 3000); return; }
+        if (!r.alive) return;
+      }
+      const socketUrl = wsUrl(v.matchSocket);
+      const target = ticket ? socketUrl + (socketUrl.includes('?') ? '&' : '?') + 'ticket=' + encodeURIComponent(ticket) : socketUrl;
+      let ws; try { ws = new W(target, ...(o.wsArgs ? o.wsArgs() : [])); } catch (e) { r.timer = setTimeout(open, 3000); return; }
       ws.matchId = v.id; r.ws = ws;
       ws.addEventListener('message', (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.type !== 'ack') emit('room', m); });
       ws.addEventListener('close', () => { if (r.ws === ws) r.ws = null; if (r.alive) { lostContact(r); r.timer = setTimeout(open, 3000); } });

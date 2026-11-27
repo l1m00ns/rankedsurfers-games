@@ -38,7 +38,7 @@ P.state = () => state;
 
 // ---------------------------------------------------------------- the lobby path (ranked.js) and the build (game.js)
 const gamePort = { go: c => GM()?.ranked.go(c), target: (id, m) => GM()?.ranked.target(id, m), leave: () => GM()?.ranked.leave(), listen: fn => { const t = setInterval(() => { if (GM()?.ranked) { clearInterval(t); GM().ranked.listen(fn); } }, 50); } };
-const R = createRanked({ api, lobbySocket: S.socket, game: gamePort, me: () => S.me?.id, rivalPose: () => on('rivalGhost') });   // R36: lane + y on progress while the ghost is on
+const R = createRanked({ api, lobbySocket: S.socket, game: gamePort, me: () => S.me?.id, rivalPose: () => on('rivalGhost'), wsTicket: () => api.wsTicket() });   // R36: lane + y on progress while the ghost is on
 P.ranked = R;
 addEventListener('pagehide', () => { try { R.beaconForfeit(); } catch (e) { } });
 

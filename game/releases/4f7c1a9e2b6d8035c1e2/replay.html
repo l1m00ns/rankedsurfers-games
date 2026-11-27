@@ -209,10 +209,10 @@ $('#seek').oninput = () => { if (rebuilding || failed) return; seeking = true; $
 $('#seek').onchange = () => { seeking = false; seek(+$('#seek').value); };
 $('#rounds').onclick = e => { const b = e.target.closest('[data-r]'); if (b && ready && !rebuilding) start(+b.dataset.r); };
 $('#speed').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; $('#speed').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); send({ type: 'replay-speed', speed: +b.dataset.s }); };
-const script = document.createElement('script'); script.src = '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.loader.js';
+const script = document.createElement('script'); script.src = '/game/releases/4f7c1a9e2b6d8035c1e2/storm-37ca5580b6005e46/game.loader.js';
 script.onerror = () => fail('The replay game could not load. Close it and try again.');
 script.onload = () => createUnityInstance(canvas, {
-  dataUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.data.unityweb', frameworkUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.framework.js.unityweb', codeUrl: '/game/releases/8cc58d82995a29e3ea38/storm-37ca5580b6005e46/game.wasm.unityweb',
+  dataUrl: '/game/releases/4f7c1a9e2b6d8035c1e2/storm-37ca5580b6005e46/game.data.unityweb', frameworkUrl: '/game/releases/4f7c1a9e2b6d8035c1e2/storm-37ca5580b6005e46/game.framework.js.unityweb', codeUrl: '/game/releases/4f7c1a9e2b6d8035c1e2/storm-37ca5580b6005e46/game.wasm.unityweb',
   streamingAssetsUrl: 'StreamingAssets', companyName: 'ReverseSurfers', productName: 'Reverse Surfers', productVersion: '1.4.2',
   devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
 }).then(i => { inst = i; beginWhenReady(); }).catch(err => { fail('The replay game could not load. Close it and try again.'); console.error(err); });

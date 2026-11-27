@@ -5,24 +5,39 @@
 // Reconnects by itself (1 s, 2 s, 4 s ... at most 15 s), except when the lobby closed it because the same account
 // opened it in another tab (4000) or the session ended (1008): then it says so and waits for start() again.
 // Works in a browser and in Node (the tests pass a WebSocket with the cookie and Origin headers).
+// `ticket` (optional) returns a fresh, short-lived ticket for a socket on
+// another origin: the page asks its same-origin /api/ws-ticket and puts the
+// result in the socket URL. Without it the session cookie authenticates.
 export function createLobbySocket(options = {}) {
   const defaultUrl = () => typeof globalThis.RS_WS_URL === 'function'
     ? globalThis.RS_WS_URL('/ws')
     : (typeof location !== 'undefined' ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host : '') + '/ws';
   const url = options.url || defaultUrl();
   const W = options.WebSocket || globalThis.WebSocket;
+  const getTicket = options.ticket || null;
   const makeArgs = options.wsArgs || (() => []);            // Node: () => [{ headers: { cookie, origin } }]
   const listeners = {};
-  let ws = null, wanted = false, tries = 0, timer = 0, state = 'off', lastClose = null;
+  let ws = null, wanted = false, tries = 0, timer = 0, state = 'off', lastClose = null, opening = false;
 
   function emit(kind, data) { for (const fn of listeners[kind] || []) { try { fn(data); } catch (e) { console.warn(e); } } for (const fn of listeners['*'] || []) { try { fn(kind, data); } catch (e) { console.warn(e); } } }
 
-  function open() {
+  async function open() {
     clearTimeout(timer);
-    if (!wanted) return;
+    if (!wanted || opening) return;
+    opening = true;
     state = 'connecting';
+    let ticket = '';
+    if (getTicket) {
+      try {
+        const t = await getTicket();
+        ticket = typeof t === 'string' ? t : (t && t.ticket) || '';
+      } catch (e) { opening = false; if (wanted) later(); return; }
+      if (!wanted) { opening = false; return; }
+    }
+    const target = ticket ? url + (url.includes('?') ? '&' : '?') + 'ticket=' + encodeURIComponent(ticket) : url;
     let sock;
-    try { sock = new W(url, ...makeArgs()); } catch (e) { return later(); }
+    try { sock = new W(target, ...makeArgs()); } catch (e) { opening = false; return later(); }
+    opening = false;
     ws = sock;
     sock.onopen = () => { if (ws !== sock) return; tries = 0; state = 'on'; emit('open'); };
     sock.onmessage = (ev) => {
