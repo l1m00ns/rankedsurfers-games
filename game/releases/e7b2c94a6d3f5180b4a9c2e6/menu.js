@@ -4,7 +4,7 @@
 // item you own or a result. What is on, and what waits for a lobby route: features.js. Notes: MENU.md.
 import { odometer } from './fx.js';
 import { api } from './api.js';
-import { S, start as startSession, refreshInv, refreshFriends, refreshNotes, refreshProfile, refreshMe, signOut } from './session.js';
+import { S, start as startSession, refreshInv, refreshFriends, refreshNotes, refreshOnline, refreshProfile, refreshMe, signOut } from './session.js';
 import { rankArt, shownRank, progress, rankRows, placementsNeeded } from './ranks.js';
 import { CHARACTERS, characterOf, numberOf, characterName as charName } from './characters.js';
 import { on } from './features.js';
@@ -335,6 +335,7 @@ document.addEventListener('click', async e => {
     return;
   }
   const ch = e.target.closest('[data-challenge]'); if (ch) { e.stopPropagation(); if (!ch.disabled) challenge(ch.dataset.challenge, ch.dataset.cname || ''); return; }
+  const du = e.target.closest('[data-duel]'); if (du) { e.stopPropagation(); challenge(du.dataset.duel, du.dataset.dname || ''); return; }
   const af = e.target.closest('[data-add-friend]'); if (af) { af.disabled = true; try { await api.addFriend(af.dataset.addFriend); af.textContent = 'Request sent'; refreshFriends(); } catch (x) { af.disabled = false; notice(x.message); } return; }
   const pl = e.target.closest('[data-player]'); if (pl && (!e.target.closest('button') || pl.matches('button'))) { viewing = { id: pl.dataset.player, name: pl.dataset.pname || '' }; openPanel('player', openId === 'player'); }
 });
@@ -461,6 +462,16 @@ function markFriendsDot() { const em = $('.menu [data-open="friends"] em.on'); i
 // ---------- Panels ----------
 const X = '<button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 const head = t => `<div class="ph"><h2>${t}</h2>${X}</div>`;
+// Everyone really connected to the lobby right now, and a duel one click away. The lobby's /api/online is built from
+// open sockets (bots never open one), so an empty lobby says so instead of showing a made-up number.
+function onlineHTML() {
+  const o = S.online, list = Array.isArray(o?.list) ? o.list : [], n = Number(o?.players), known = Number.isFinite(n);
+  const others = list.filter(p => p && p.id && p.id !== ME.id);
+  const rows = others.map(p => `<div class="frow"><span class="av" style="width:44px;height:44px">${escapeHTML((p.name || '?')[0].toUpperCase())}</span><div class="grow"><b>${escapeHTML(p.name)}</b><small>${escapeHTML(p.rank || 'Unranked')}${Number.isFinite(p.rating) ? ' · ' + fmt(p.rating) + ' Elo' : ''}</small></div><button class="btn sm gold" data-duel="${escapeHTML(p.id)}" data-dname="${escapeHTML(p.name)}">Duel</button></div>`).join('');
+  const count = !known ? 'Checking…' : n ? `<b>${n}</b> online` : 'Nobody is online right now.';
+  const empty = !known ? 'Checking who is online…' : n ? 'Nobody else is online right now. Invite a friend and they will show up here.' : 'Invite a friend and they will show up here.';
+  return head('Players online') + `<p class="lbl-s" style="margin:0 0 14px">${count}</p>` + (others.length ? `<div class="stag">${rows}</div>` : `<div class="card st"><span class="lbl-s">${empty}</span></div>`);
+}
 const PANELS = {
   practice: () => { const runs = ((window.__game && window.__game.replays) || []).filter(r => r.practice).slice(0, 6);   // modes.js draws the drills and levels; recent runs are on this device
     return head('Practice') + (runs.length ? `<div class="lbl-s" style="margin:22px 0 10px">Recent runs · kept on this device only</div><div class="stag">${runs.map(r => `<div class="mrow"><span class="res W">${r.mode === 'blitz' ? 'B' : 'F'}</span><div class="grow"><b>${(r.meters || 0).toLocaleString()} m</b><small>${r.level ? escapeHTML(r.level) : r.mode === 'blitz' ? 'Blitz' : 'Free run'} · ${ago(r.when)}</small></div><button class="btn sm" data-watch-match="${r.id}">Watch</button></div>`).join('')}</div>` : ''); },
@@ -474,6 +485,7 @@ const PANELS = {
   pass: () => head('RS Pass') + '<div class="card st pass-soon" style="place-content:center;text-align:center;border:2px dashed rgba(40,90,170,.2);background:rgba(255,255,255,.4)"><b style="font-size:30px">Soon</b></div>',
   ranks: () => head('Ranks') + `<div class="grid g4 stag">${rankRows().map(([t, r]) => `<div class="card tier ${t === ME.tier ? 'cur' : ''}">${badge(t)}<b>${t}</b><small>${r}</small></div>`).join('')}</div>`,
   friends: () => friendsHTML(),
+  online: () => onlineHTML(),
   profile: () => profileHTML(),
   settings: () => { const K = window.__keys, qq = K.get('quality') || 'auto';
     const keyRow = ([a, k1, k2]) => `<div class="srow"><span>${a}</span><kbd class="bind" data-bind="${k1}">${K.name(K.get(k1))}</kbd><kbd class="bind" data-bind="${k2}">${K.name(K.get(k2))}</kbd></div>`;
@@ -495,6 +507,7 @@ function openPanel(id, refresh) {
   if (id === 'leaderboard' && !refresh) { LB.rows = null; LB.found = null; LB.query = ''; }
   if ((id === 'locker' || id === 'shop') && !refresh && !Object.keys(shopNames).length) loadShopNames().then(() => { if (openId === id) openPanel(id, true); });
   if (root.classList.contains('ingame') || !PANELS[id]) return;
+  if (id === 'online' && !refresh) refreshOnline().then(() => { if (openId === 'online') openPanel('online', true); });
   const epoch = ++panelEpoch;
   panelMotion?.cancel(); panelMotion = null;
   if (openId === id && refresh) { const p = $('#panel'); const top = p.scrollTop; p.innerHTML = PANELS[id](); p.scrollTop = top; return; }
@@ -521,10 +534,10 @@ function noteRow(n) {
   // R16 (discord/page/INTEGRATE.md 2): the lobby's account notices (Discord linked, reset code asked, password changed,
   // unlinked) are the player's warning about their account: always shown, as text (escaped), title bold, text below.
   if (n.kind === 'account-notice') { let q = n.payload; if (typeof q === 'string') { try { q = JSON.parse(q); } catch { q = null; } } const title = String(q?.title || 'Account notice').slice(0, 80), text = String(q?.text || '').slice(0, 400); return `<div class="n${n.read_at ? ' read' : ''}"><span class="av" style="width:38px;height:38px;font-size:15px">!</span><div class="grow"><b>${escapeHTML(title)}</b><small>${escapeHTML(text)} · ${ago(n.created)}</small></div></div>`; }
-  const p = n.payload || {}, who = p.sender?.name || p.fromName || p.from || p.by || '';
+  const p = n.payload || {}, who = p.sender?.name || p.fromName || (typeof p.from === 'string' ? p.from : p.from?.name) || (typeof p.by === 'string' ? p.by : p.by?.name) || '';
   let buttons = '';
   if (n.kind === 'friend-request' && p.status === 'pending') { const f = S.friends.find(x => x.id === p.requestId); if (f) buttons = `<button class="btn sm gold" data-fr-answer="1:${escapeHTML(f.id)}">Accept</button><button class="btn sm" data-fr-answer="0:${escapeHTML(f.id)}">Decline</button>`; }
-  if (n.kind === 'challenge' && p.challenge?.status === 'pending' && p.challenge.to?.id === ME.id) buttons = `<button class="btn sm gold" data-ch-answer="accept:${escapeHTML(p.challenge.id)}">Accept</button><button class="btn sm" data-ch-answer="decline:${escapeHTML(p.challenge.id)}">Decline</button>`;
+  if (n.kind === 'challenge' && p.challenge?.status === 'pending') buttons = `<button class="btn sm gold" data-ch-answer="accept:${escapeHTML(p.challenge.id)}">Accept</button><button class="btn sm" data-ch-answer="decline:${escapeHTML(p.challenge.id)}">Decline</button>`;
   // 18 Nov (owner, live: a trade notice with nothing to see or press): what is traded, Accept / Decline while it is open, and View (Friends)
   let extra = '';
   if (n.kind === 'trade-offer' && on('trades')) { const tn = tradeNote(p); extra = tn.html; buttons = tn.buttons + '<button class="btn sm" data-open="friends">View</button>'; }
@@ -560,7 +573,7 @@ function lockModes(locked) {
 function setPlay(kind, secs, text) {   // the play button while searching (play.js drives it)
   lockModes(kind === 'search' || kind === 'found');
   if (kind === 'requeue') { btn.classList.remove('searching'); btn.innerHTML = '<span class="lbl">Play again</span>'; return; }
-  if (kind === 'search') { btn.classList.add('searching'); btn.innerHTML = `<span class="ring"></span><span class="lbl">Searching ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span><span class="sub">Cancel</span>`; }
+  if (kind === 'search') { btn.classList.add('searching'); const alone = (Number(S.online?.players) || 0) <= 1; btn.innerHTML = `<span class="ring"></span><span class="lbl">Searching ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span><span class="sub">${alone ? 'Nobody else online · Cancel' : 'Cancel'}</span>`; }
   else if (kind === 'found') { btn.classList.remove('searching'); btn.innerHTML = '<span class="lbl">Match found</span>'; }
   else if (kind === 'cooldown') { btn.classList.remove('searching'); btn.innerHTML = `<span class="lbl">${escapeHTML(text || 'Not yet')}</span>${secs > 0 ? `<span class="sub">You can queue again in ${secs}s</span>` : ''}`; }
   else { btn.classList.remove('searching'); btn.innerHTML = '<span class="lbl">Play</span>'; }
@@ -581,8 +594,14 @@ function refreshMeUI() {
 }
 S.on('me', refreshMeUI); S.on('profile', refreshMeUI);
 S.on('inv', () => { if (openId === 'locker') openPanel('locker', true); });
-// online count and season chip: the lobby's numbers
-S.on('online', o => { const el = $('#online'); if (el && Number.isFinite(o?.players)) odometer(el, o.players, { duration: 1200 }); });
+// online count: the lobby's REAL connected players (no snapshot, no bots)
+function drawOnline() {
+  const el = $('#online'); if (!el) return;
+  const n = Number(S.online?.players), known = Number.isFinite(n);
+  el.textContent = !known ? '—' : n === 0 ? 'Nobody' : String(n);
+  el.closest('.online')?.classList.toggle('nobody', known && n === 0);
+}
+S.on('online', () => { drawOnline(); if (openId === 'online') openPanel('online', true); });
 function drawSeason() {
   const s = S.season, chip = $('.season'); if (!chip) return;
   if (!s || !s.name) { chip.style.visibility = 'hidden'; return; }
@@ -647,7 +666,7 @@ async function intro() {
   if (reduce) { root.classList.add('ready'); placePill(); scene.stop(); I.remove(); return; }   // reduced motion: no fade, the menu at once
   L.classList.remove('on');
   root.classList.add('ready', 'build'); setTimeout(() => root.classList.remove('build'), 3200); placePill();
-  setTimeout(() => { odometer($('#online'), S.online?.players || 0, { duration: 2000 }); if (ME.id) odometer($('#meelo'), ME.elo, { duration: 1800, delay: 200 }); }, 1000);
+  setTimeout(() => { drawOnline(); if (ME.id) odometer($('#meelo'), ME.elo, { duration: 1800, delay: 200 }); }, 1000);
   const o = I.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: slow, fill: 'forwards' });
   // A hidden/background tab can leave animation.finished pending forever: never
   // keep the overlay (and the menu under it) hostage to an animation.

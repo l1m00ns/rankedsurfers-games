@@ -16,6 +16,11 @@ const add = (o) => Object.assign(FR, o);
 // ---------------------------------------------------------------- top bar, menu, home
 add({
   'online': 'en ligne',
+  'Players online': 'Joueurs en ligne', 'Nobody': 'Personne', 'Duel': 'Duel',
+  'Nobody is online right now.': 'Personne n’est en ligne pour le moment.',
+  'Invite a friend and they will show up here.': 'Invite un ami et il apparaîtra ici.',
+  'Nobody else is online right now. Invite a friend and they will show up here.': 'Personne d’autre n’est en ligne pour le moment. Invite un ami et il apparaîtra ici.',
+  'Checking…': 'Vérification…', 'Checking who is online…': 'Vérification des joueurs en ligne…', 'Nobody else online · Cancel': 'Personne d’autre en ligne · Annuler',
   'Notifications': 'Notifications', 'Settings': 'Paramètres', 'Profile settings': 'Paramètres du profil', 'Main menu': 'Menu principal',
   'Practice': 'Entraînement', 'Locker': 'Casier', 'Shop': 'Boutique', 'Leaderboard': 'Classement', 'Tournaments': 'Tournois', 'Career': 'Carrière',
   'Ranks': 'Rangs', 'Friends': 'Amis', 'Support': 'Soutenir', 'Source Code (GitHub)': 'Code source (GitHub)', 'New items': 'Nouveautés', 'Friend requests': 'Demandes d\'ami',

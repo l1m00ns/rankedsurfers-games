@@ -46,7 +46,7 @@ config = config.replace(/var PROD = '[^']*';/, `var PROD = '${base}';`);
 fs.writeFileSync(configPath, config);
 
 // The game document is deliberately locked down; allow only our API origin.
-const gamePage = path.join(root, 'game/releases/c4e8a1f7b2d9046e3a6c/storm.html');
+const gamePage = path.join(root, 'game/releases/e7b2c94a6d3f5180b4a9c2e6/storm.html');
 if (fs.existsSync(gamePage)) {
   const socket = base ? base.replace(/^http/i, 'ws') : '';
   const connect = ["'self'", 'blob:', 'data:', base, socket].filter(Boolean).join(' ');

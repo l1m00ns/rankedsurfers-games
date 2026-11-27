@@ -62,10 +62,10 @@ serves the site and the API from the same origin, no config needed.
 
 ## What is served
 
-- `index.html` — menu shell; scripts under `game/releases/c4e8a1f7b2d9046e3a6c/`.
-- `game/releases/c4e8a1f7b2d9046e3a6c/storm.html` + `storm-37ca5580b6005e46/` — Unity build
+- `index.html` — menu shell; scripts under `game/releases/e7b2c94a6d3f5180b4a9c2e6/`.
+- `game/releases/e7b2c94a6d3f5180b4a9c2e6/storm.html` + `storm-37ca5580b6005e46/` — Unity build
   (`game.data.unityweb`, wasm, bundles).
-- `game/releases/c4e8a1f7b2d9046e3a6c/audio/` — 8 UI sounds and `pack/` (12 run sounds).
+- `game/releases/e7b2c94a6d3f5180b4a9c2e6/audio/` — 8 UI sounds and `pack/` (12 run sounds).
 - `sfx-manifest.json` — the 187 WAVs available in the Sound Lab, served by Render `/sfx/*`.
 - `watch.html` / `replay.html` — replay viewer.
 - `shop-checkout.html`, `support-checkout.html` — checkout shells (payments disabled).

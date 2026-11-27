@@ -40,7 +40,7 @@ socket.on('profile-changed', () => { refreshMe(); refreshInv(); });
 socket.on('rating-correction', () => { refreshMe(); });
 socket.on('account-deleted', () => signedOut());
 socket.on('elsewhere', () => say('Reverse Surfers is open in another tab.'));
-socket.on('open', () => { if (S.signedIn) { refreshFriends(); refreshNotes(); } });
+socket.on('open', () => { if (S.signedIn) { refreshFriends(); refreshNotes(); refreshOnline(); } });
 
 function signedOut() {
   if (S.signedIn === false) return;
@@ -73,8 +73,9 @@ export async function refreshFriends() {
 export async function refreshNotes() {
   try { S.notes = await api.notifications(); S.emit('notes', S.notes); } catch (e) { /* told already */ }
 }
-async function refreshOnline() {
+export async function refreshOnline() {
   try { S.online = await api.online(); S.emit('online', S.online); } catch (e) { /* not shown */ }
+  return S.online;
 }
 async function refreshSeason() {
   try { S.season = await api.season(); if (Number.isFinite(S.season.serverNow)) S.clockOffset = S.season.serverNow - Date.now(); S.emit('season', S.season); } catch (e) { /* not shown */ }
@@ -85,7 +86,7 @@ async function signedIn(me) {
   S.me = me; S.signedIn = true;
   S.emit('me', S.me); S.emit('signed-in', S.me);
   socket.start();
-  await Promise.all([refreshProfile(), refreshInv(), refreshFriends(), refreshNotes()]);
+  await Promise.all([refreshProfile(), refreshInv(), refreshFriends(), refreshNotes(), refreshOnline()]);
 }
 
 /** First load: the lobby's settings, then who you are (401: the sign-in page). */
